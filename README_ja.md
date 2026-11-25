@@ -4,7 +4,7 @@
 
 **人主導・エージェント支援のプレゼン作成 skill。** テーマ・スタイル・文言は人が決め、根拠・構成・構築はエージェントが担当します。HTML を主軸に、ネイティブ PPTX にも対応。骨子の承認後に構築を始めます。
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.0.1](https://img.shields.io/badge/version-2.0.1-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.1.0](https://img.shields.io/badge/version-2.1.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
 
 > [!note]
 > 開発は Codeberg に移行しました。GitHub は同期用のミラーとしてのみ維持しています。

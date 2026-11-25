@@ -2,6 +2,12 @@
 
 **English** · [中文](CHANGELOG_zh-cn.md) · [日本語](CHANGELOG_ja.md)
 
+## v2.1.0 (2026-11-25)
+
+- Added audience- and purpose-based slide density for HTML and PPTX: teaching and science communication keep essential explanations on screen, showcase slides lead with visuals, and mixed decks vary by slide role. Record the approach in the skeleton instead of imposing a fixed text-to-visual ratio.
+- Fixed the PPTX diagram recipes: quadrant card titles and steps number boxes now derive their height from the type scale and line height, so they no longer overflow at the minimum legal scale. The timeline axis is explicitly marked as intersecting decoration, so dots sitting on the line no longer trip the same-layer overlap check.
+- Added a diagram self-test matrix: steps, timeline, quadrant and hub must produce zero capacity and zero overlap errors at both 34/24 and 31/22, and wired it into `scripts/test.cjs`.
+
 ## v2.0.1 (2026-11-03)
 
 - Evidence badges and source footers now require explicit author approval; sources stay in records and PPTX notes.

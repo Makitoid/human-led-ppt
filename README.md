@@ -4,7 +4,7 @@
 
 **A human-led, agent-assisted presentation skill.** You choose the topic, style and wording; the agent handles evidence, structure and building. HTML is the primary format, with native PPTX support. Building starts after you approve the skeleton.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.0.1](https://img.shields.io/badge/version-2.0.1-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.1.0](https://img.shields.io/badge/version-2.1.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
 
 > [!note]
 > This project has moved to Codeberg for development. GitHub is kept only as a synchronized mirror.

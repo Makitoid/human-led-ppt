@@ -4,7 +4,7 @@
 
 **人主导、Agent 辅助的演示设计 skill。** 你决定主题、风格与措辞，Agent 负责证据、结构与构建。HTML 为主轨，支持原生 PPTX；骨架经你审核后才开始构建。
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.0.1](https://img.shields.io/badge/version-2.0.1-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.1.0](https://img.shields.io/badge/version-2.1.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
 
 > [!note]
 > 本项目已经迁移到 Codeberg 开发。GitHub 只作为副本同步。

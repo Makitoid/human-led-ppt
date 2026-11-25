@@ -55,6 +55,12 @@ function standard(c, primaryFromTitle = false) {
 
 function pointsText(items) { return (items || []).join('\n'); }
 
+// Text boxes must be sized from the type scale; a box shorter than one line
+// cannot be rescued by the capacity check's 0.98 tolerance.
+function lineBox(size, tight = false, pad = 4) {
+  return Math.ceil(size * (tight ? 1.15 : 1.30)) + pad;
+}
+
 const RECIPES = {
   cover(c) {
     const { slide, theme, T } = c;
@@ -200,32 +206,37 @@ const RECIPES = {
     if (pattern === 'steps') {
       const n = Math.min(nodes.length, 5);
       const gap = 24, w = (1168 - gap * (n - 1)) / n;
+      const numH = lineBox(T.title);
+      const labelTop = 20 + numH + 12;
       nodes.slice(0, n).forEach((node, i) => {
         const x = 56 + i * (w + gap);
         const label = typeof node === 'string' ? node : node.text;
         c.rect({ layer: 'card', x, y: top, w, h: 220, fill: theme.panel, radius: theme.radius || 16 });
-        c.text({ x: x + 20, y: top + 20, w: w - 40, h: 40, text: String(i + 1).padStart(2, '0'), size: T.title, bold: true, color: theme.accent });
-        c.text({ x: x + 20, y: top + 80, w: w - 40, h: 120, text: label, size: T.body, color: theme.ink });
+        c.text({ x: x + 20, y: top + 20, w: w - 40, h: numH, text: String(i + 1).padStart(2, '0'), size: T.title, bold: true, color: theme.accent });
+        c.text({ x: x + 20, y: top + labelTop, w: w - 40, h: 220 - labelTop - 20, text: label, size: T.body, color: theme.ink });
         if (i < n - 1) c.add({ kind: 'connector', layer: 'chrome', x: x + w + 4, y: top + 104, w: gap - 8, h: 8, to: 'right' });
       });
     } else if (pattern === 'timeline') {
       const n = Math.min(nodes.length, 6);
       const step = 1168 / n;
-      c.rect({ layer: 'card', x: 56, y: top + 110, w: 1168, h: 3, fill: theme.rule });
+      const yearH = lineBox(T.title, true);
+      c.rect({ layer: 'card', allowOverlap: true, x: 56, y: top + 110, w: 1168, h: 3, fill: theme.rule });
       nodes.slice(0, n).forEach((node, i) => {
         const x = 56 + i * step + step / 2;
         c.rect({ layer: 'card', x: x - 8, y: top + 103, w: 16, h: 16, fill: theme.accent, tone: i === 0 ? 'accent' : undefined, radius: 8 });
-        c.text({ x: x - step / 2 + 8, y: top + 40, w: step - 16, h: 40, text: node.year || node.label || '', size: T.title, bold: true, align: 'center', tight: true });
+        c.text({ x: x - step / 2 + 8, y: top + 40, w: step - 16, h: yearH, text: node.year || node.label || '', size: T.title, bold: true, align: 'center', tight: true });
         c.text({ x: x - step / 2 + 8, y: top + 150, w: step - 16, h: 140, text: node.text || '', size: T.body, color: theme.ink, align: 'center' });
       });
     } else if (pattern === 'quadrant') {
       const w = 560, h = 200, gap = 48;
+      const titleH = lineBox(T.title, true);
+      const bodyTop = 20 + titleH + 12;
       nodes.slice(0, 4).forEach((node, i) => {
         const x = 56 + (i % 2) * (w + gap);
         const y = top + Math.floor(i / 2) * (h + 24);
         c.rect({ layer: 'card', x, y, w, h, fill: theme.panel, radius: theme.radius || 16 });
-        c.text({ x: x + 24, y: y + 20, w: w - 48, h: 36, text: node.title || '', size: T.title, bold: true, tight: true });
-        c.text({ x: x + 24, y: y + 72, w: w - 48, h: h - 92, text: node.text || '', size: T.body, color: theme.ink });
+        c.text({ x: x + 24, y: y + 20, w: w - 48, h: titleH, text: node.title || '', size: T.title, bold: true, tight: true });
+        c.text({ x: x + 24, y: y + bodyTop, w: w - 48, h: h - bodyTop - 20, text: node.text || '', size: T.body, color: theme.ink });
       });
     } else if (pattern === 'hub') {
       const cx = 640, cy = top + 160;
@@ -377,4 +388,62 @@ function buildSlide(slide, theme, slideIdx, evidenceChain = 'off') {
   return c.elements;
 }
 
-module.exports = { buildSlide, recipeFor, RECIPES, SUPPORTED_BLOCKS };
+function selfTest() {
+  const assert = require('assert');
+  const themeFor = (scale) => ({
+    bg: '#FFFFFF', panel: '#F2F4F7', ink: '#1F2328', muted: '#5A6472',
+    accent: '#0063B1', accentInk: '#FFFFFF', warn: '#B42318', rule: '#D0D7DE',
+    font: { latin: 'Arial', ea: 'Microsoft YaHei' }, scale, radius: 16,
+  });
+  const cases = [
+    {
+      id: 'steps', type: 'steps', title: '三步走', key: '先跑通一条线',
+      blocks: [{ kind: 'steps', nodes: ['拆解需求', '搭最小闭环', '复盘迭代'] }],
+    },
+    {
+      id: 'timeline', type: 'timeline', title: '三年路线', key: '每年只加一件事',
+      blocks: [{ kind: 'timeline', nodes: [
+        { year: '2026', text: '打基础' },
+        { year: '2027', text: '进实验室' },
+        { year: '2028', text: '找实习' },
+      ] }],
+    },
+    {
+      id: 'quadrant', type: 'framework', title: '四个方面', key: '先看清位置',
+      blocks: [{ kind: 'diagram', pattern: 'quadrant', nodes: [
+        { title: '行业趋势', text: '需求在增长。' },
+        { title: '岗位职责', text: '方案与调试。' },
+        { title: '能力要求', text: '理论与嵌入式。' },
+        { title: '我的位置', text: '缺完整项目。' },
+      ] }],
+    },
+    {
+      id: 'hub', type: 'framework', title: '一个中心', key: '能上手调试',
+      blocks: [{ kind: 'diagram', pattern: 'hub', center: '能上手调试', nodes: [
+        '行业：需求增长', '岗位：方案调试', '能力：理论嵌入式', '我：缺项目经验',
+      ] }],
+    },
+  ];
+  // 34/24 is the shipped example scale; 31/22 sits on the theme validator's floor
+  // (title/body ≥ 1.4, body ≥ 22). The pair guards both ends of the practical range.
+  const scales = [
+    { claim: 48, title: 34, body: 24, meta: 14 },
+    { claim: 44, title: 31, body: 22, meta: 14 },
+  ];
+  for (const scale of scales) {
+    const theme = themeFor(scale);
+    assert.deepStrictEqual(L.themeErrors(theme), [], `theme ${scale.title}/${scale.body}`);
+    for (const slide of cases) {
+      const errors = L.elementErrors(buildSlide(slide, theme, 1), `${slide.id}@${scale.title}/${scale.body}`);
+      assert.deepStrictEqual(errors, [], errors.join('\n'));
+    }
+  }
+  process.stdout.write('recipes: self-test OK (steps/timeline/quadrant/hub @ 34/24 and 31/22)\n');
+}
+
+module.exports = { buildSlide, recipeFor, RECIPES, SUPPORTED_BLOCKS, selfTest };
+
+if (require.main === module) {
+  if (process.argv.includes('--self-test')) selfTest();
+  else process.stdout.write('usage: node recipes.cjs --self-test\n');
+}

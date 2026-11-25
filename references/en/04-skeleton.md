@@ -31,6 +31,7 @@ deck:
   canvas: 16:9                      # HTML 1280×720; PPTX 960×540pt (13.333×7.5in)
   slides: <N>                       # must equal the number of entries in §3's rendered order
   language: <zh-CN | en>
+  content_density: <explain | showcase | mixed; note the viewing mode and reason>
   team_on_cover: <names>            # optional; include division of labour if that page exists
   navigation:                       # HTML-track hard requirement, see 05-build.md; PPTX uses PowerPoint's own
     - Space / → / ↓ / PageDown → next; ← / ↑ / PageUp → previous; Home / End → first/last
@@ -89,7 +90,17 @@ Then one line of **answer change**: what the central question's answer becomes b
 
 ## §4 Per-slide spec · pick the keywords, then fill the slide
 
-There is more than one way to write a slide: a data-comparison slide runs on "figures + a chart", a teaching slide on "term + worked example + in-class quiz", a code slide on "snippet + line-by-line walkthrough", a defence slide on "method + evidence + limitation". So §4 is not one universal template — it is a **keyword library**. Three core keywords are mandatory on every slide; you then pick 5–8 more from the library per slide. **The order you write them in is the top-to-bottom build order of that slide.**
+### Choose on-slide density first
+
+Record `content_density` in §1 with one sentence explaining why it suits the audience. Use it as a default for writing each slide; for exceptions, note the purpose and trade-off in a non-rendered `>` block under the slide heading for review. This is a shared editorial decision for HTML and PPTX, not a compiler field or a fixed text-to-visual ratio.
+
+- **Explanation `explain`** (teaching, science communication, technical explainers): keep one main claim and usually 2–3 complementary groups of information on screen, such as definition + mechanism + example, or steps + a worked example. Use `defs`, `steps`, `example` or short `prose` to explain the idea. Don't relegate essential causal links or easily missed assumptions to notes; diagrams support, not replace, necessary explanations. Covers and dividers can still be sparse.
+- **Showcase `showcase`** (portfolio, product demo, stage launch): let one visual carry the message, usually with one line of copy and any essential caption, unit or qualifier. Don't add bullets just to fill space. For a live talk, put supporting detail in notes; for standalone reading, keep indispensable context on the slide or in an appendix.
+- **Mixed `mixed`**: vary density by slide role. A product deck can lead with a screenshot on the demo slide, explain the mechanism on the how-it-works slide and show the measurement basis on the evidence slide. Don't spread density evenly across the deck.
+
+At review, use each slide's `sec` to check whether the audience has time to read and understand it. For standalone reading, check that it still makes sense without narration. If content doesn't fit, remove repetition or split the slide and recheck timing. Don't go below the type-size floor or cut essential definitions, limitations or measurement context for the sake of whitespace.
+
+Three core keywords are mandatory on every slide; choose the rest for the slide's job. **The order you write them in is the top-to-bottom build order of that slide.**
 
 ### Core three (mandatory on every slide)
 
@@ -101,7 +112,7 @@ There is more than one way to write a slide: a data-comparison slide runs on "fi
 
 ### Declare this deck's keyword set first
 
-One line above the §4 slide entries, listing which keywords this deck uses (the core three included, 12–24 total; a single slide only ever uses 5–11 of them — this line is the deck-wide union, and it grows with the slide count):
+One line above the §4 slide entries, listing the keywords actually used (including the core three; typically 12–24 total across the deck, but don't pad a sparse deck to hit the range):
 
 ```
 keywords: type key sec topic title points data table compare bars emphasis ask hint
@@ -243,7 +254,7 @@ Four rules:
 
 ### Picking rules
 
-1. The core three are mandatory; pick the rest by page type, 5–11 keywords per slide in total.
+1. The core three are mandatory; pick the rest by page type and density. A slide usually has 5–11 keywords; showcase slides and dividers can use fewer. Don't add content to hit a count.
 2. Keyword order = top-to-bottom slide order; the build lays out DOM in that order.
 3. One idea, one keyword: `points` **or** `prose`, not both; if you used `table`, don't re-copy those numbers into `data`; `takeaway` must not restate `key`.
 4. Drop unused keyword lines entirely — no blanks, no "none".
@@ -332,7 +343,7 @@ Every `<…>` above is a placeholder: fill it from the source file, and never le
 
 - **The evidence rule follows the numbers, not the field name.** Anywhere a number appears in any keyword — `table` `kpi` `compare` `rank` `timeline` `formula`, benchmark output inside `code`, and figures quoted in passing by `example` `quote` `counter` `analogy` — it needs all four of value / unit / year / source, matchable to a line in the source file; derived values say "derived from …"; disputed gets ⚠️; second-hand says "via …" and gets 🔍. When numbers span two or more keywords, add a `data` line indexing them for the audit — "which keyword's which row → source", never a re-typing of the values; when they live in one place, don't.
 - At most 4 numbers per slide; the rest go into `hint`. Genuinely need more → split the slide, or fold same-basis figures into one `table` row.
-- Prefer comparison over prose; `visual` / `layout` / `diagram` must name the chart, the axis labels, the column widths and which block takes warn — "add a chart" or "make it clean" is not an instruction.
+- Use comparison for contrasts and prose to explain definitions, causes or qualifiers. Follow the density decision and avoid restating the chart. `visual` / `layout` / `diagram` must name the chart, axis labels, column widths and which block takes warn — "add a chart" or "make it clean" is not an instruction.
 - **Exactly one primary per slide.** `key` / one `kpi` group / `pull` — only one may be the primary; two of the largest type sizes, two accent fills or two equally loud cards on one page = primaries fighting, rewrite the slide.
 - **The title is the second tier.** `title` must not share size and weight with the primary, and must not outgrow it; only pages with no `key` (cover / divider / references / thanks) may let the title be the primary.
 - **`emphasis` lands only on the primary**, and names which element plus accent or warn. One strong colour per page; a second colour of equal strength is no focus, and an emphasis on a 12px caption is no emphasis.

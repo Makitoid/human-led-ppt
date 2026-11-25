@@ -9,7 +9,7 @@ The user owns topic, style and wording. The agent owns evidence, structure and i
 
 Language: `references/zh/` is the Chinese original (中文母本), `references/en/` and `references/ja/` are its English and Japanese mirrors — same content, so a revision touches all three. Work entirely inside the folder matching the user's language.
 
-Version 2.0.1 (2026-11-03) · License: MIT, copyright Makitoid Wang (see `LICENSE`).
+Version 2.1.0 (2026-11-25) · License: MIT, copyright Makitoid Wang (see `LICENSE`).
 
 ## Workflow
 
@@ -32,6 +32,7 @@ Read only the current step’s reference in the chosen language. For step 2, ope
 - **Authority:** match page count, wording, numbers and keyword content to the skeleton. Follow minor imperfections and record them in §6; repair factual errors, contradictions and missing sources in the skeleton and source file together.
 - **Narrative:** hook → build → one peak in the second half → release. Each act changes the central answer; resolve a flat narrative in step 1.
 - **Hierarchy:** one primary per slide; four type tiers with adjacent ratios ≥1.4; accent-filled blocks ≤1, warn marks ≤1, peer cards ≤4. Emphasise the primary.
+- **On-slide density:** choose a default for the audience and purpose, then vary it by slide role in the skeleton. Keep essential explanations on screen for teaching and science communication; let the visual carry the message on showcase slides. For both HTML and PPTX, verify the approved content is readable in the allotted time and is not clipped or silently dropped.
 - **Readability:** information-bearing text, including muted text and citations, clears 4.5:1 on its actual surface; large text clears 3:1. Measure composited backgrounds. Never fade text with opacity.
 - **Review:** no build while style is undecided or the skeleton unapproved. Prompts and generated-image briefs receive their specified review. Never claim checks that were not run.
 

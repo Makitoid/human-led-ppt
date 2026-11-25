@@ -44,7 +44,7 @@ Once the user has chosen, write `Delivery form: HTML | PPTX | both` into the req
 Ask them all at once; do not drip-feed questions. For anything the user cannot answer, propose a concrete default and let them reply with only "change X".
 
 1. **Topic and central question**: one sentence naming what the deck answers. The central question must be a question that can literally sit on one slide (e.g. "AI made intelligence cheap — what did it make expensive?"). A deck without one becomes a pile of material.
-2. **Audience and setting**: class presentation / thesis defence / pitch / internal share / public talk. This decides information density, how much jargon gets explained, and whether a title/credit or division-of-labour page is needed.
+2. **Audience and setting**: class presentation / thesis defence / pitch / internal share / public talk. Establish prior knowledge, the main purpose (e.g. explanation or showcase), and how the deck will be used (live talk / standalone reading / both). Step 4 uses these to choose on-slide density and how much terminology to explain. Also confirm any credit or team slide needs. Do not ask again if the brief already answers these questions.
 3. **Duration and slide count**: minutes → slides. Rules of thumb: 40–60 s per narrative slide, 60–80 s per data-dense slide. 10 min ≈ 12–16 slides, 20 min ≈ 22–28. **Once agreed, write the count into skeleton §1 and do not exceed it during the build.**
 4. **Structure and acts**: pick one pattern from the table below, give the slide range and duration per act, and fix which pages the four beats (hook / build / peak / release) land on.
 5. **Material and credits**: existing data/documents/mandates? Signature, division of labour, appendix, source page required? Content that must appear or must be avoided?
@@ -87,6 +87,7 @@ Structure only answers "how many acts"; the arc answers "on which page the audie
 Topic: <one line>
 Central question: <the question that will appear on screen>
 Audience/setting: <…>  Duration: <N> min → slide count: <M> (cover and sources included)
+Purpose/viewing mode: <…>
 Delivery form: HTML | PPTX | both (chosen in the delivery-form question above; never defaulted for the user)
 Structure: <three-act / conclusion-first / …>
   Act 1 s1–sX (function, duration)

@@ -55,4 +55,5 @@ for (const installed of [true, false]) {
   assert.equal(proc.exitCode || 0, installed ? 0 : 1);
   assert.equal(!!info.installHint, !installed);
 }
-console.log('PASS: evidence defaults/opt-in/notes, invalid setting, officecli availability and missing-binary guidance');
+require('../assets/pptx/recipes.cjs').selfTest();
+console.log('PASS: evidence defaults/opt-in/notes, invalid setting, officecli availability and missing-binary guidance, diagram pattern matrix');
