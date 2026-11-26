@@ -44,6 +44,7 @@ You choose in step 1; the agent does not choose for you. HTML embeds images and 
 - **21 SVG templates**: 11 charts and 10 diagrams; [open the gallery](assets/visual-templates.html).
 - **Four appearances**: rounded cards, outline, blueprint and editorial; search, category filters, light/dark previews and code copying.
 - **HTML navigation**: keyboard / click / touch paging, `G` overview, `F` fullscreen, `Q` shortcuts and page memory.
+- **HTML story scenes (2.1.0)**: expand a visual, trace a path or take a subject apart in a fixed frame. Scrub with the wheel or walk through stops by keyboard, with synced presenter previews. [Build and try the demo](references/en/05-build.md#story-scenes-html-210-opt-in).
 - **Optional features**: media transport, evidence badges enabled per deck, annotation and presenter mode.
 
 ## PPTX boundaries

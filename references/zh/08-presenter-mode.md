@@ -63,6 +63,8 @@ node assets/assemble.cjs deck.src.html deck.html \
 
 两个窗口是**双向**同步的：听众窗口翻页，演讲者卡的预览跟着走；演讲者窗口翻页，听众窗口也跟着走。
 
+遇到 `scene` 页时，方向键和前后按钮先走停点；当前卡跟随听众的滚动进度，下一页卡预览下一停点，最后才预览下一页。总览仍按页跳转。
+
 ## 3. 预览是这份稿子自己，不是截图
 
 演讲者卡里的画面是同一个 HTML 文件带 `?preview=N` 再开一遍。交互壳认得这个参数，会：
@@ -79,10 +81,11 @@ node assets/assemble.cjs deck.src.html deck.html \
 
 | 消息 | 方向 | 作用 |
 |---|---|---|
-| `deck-goto {idx}` | 听众窗 → 演讲者窗 | 预览跟翻 |
-| `presenter-goto {idx}` | 演讲者窗 → 听众窗 | 反向翻页 |
+| `deck-goto {idx,position,next,direct}` | 听众窗 → 演讲者窗 | 同步当前页、场景进度以及下一画面 |
+| `presenter-goto {idx}` | 演讲者窗 → 听众窗 | 直接跳页 |
+| `presenter-step {direction}` | 演讲者窗 → 听众窗 | 前后走一个停点，越过边界才翻页 |
 | `presenter-open` | 演讲者窗 → 听众窗 | 握手：把当前页推过去，别让演讲者一开窗就看到第 1 页 |
-| `preview-goto {idx}` | 演讲者窗 → 卡内 iframe | 换页不重载 |
+| `preview-goto {idx,position,direct}` | 演讲者窗 → 卡内 iframe | 不重载即可更新页或场景进度 |
 | `preview-ready` | 卡内 iframe → 演讲者窗 | 上面那次补定位的触发 |
 | `media-fs {id,on}` | 卡内 iframe → 演讲者窗；听众窗 → 演讲者窗 | 有人要把听众窗的屏幕占下来（§3.6）。`id` 是第几个 `[data-mp]`，两个窗口按同一份 DOM 顺序数出来，所以能当地址用 |
 | `presenter-media-fs {id,on}` | 演讲者窗 → 听众窗 | 命令听众窗进 / 出视频全屏 |

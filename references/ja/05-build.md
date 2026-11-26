@@ -222,6 +222,19 @@ node <skill dir>/assets/assemble.cjs deck.src.html <トピック>.html --ink --p
 - `prefers-reduced-motion` が必ず勝たなければならない（シェルに内蔵済み——自分の `@keyframes` で `!important` を書いて打ち消さないこと）。
 - **メディアを自動再生しない、ページを自動で送らない**：ライブで話すならテンポは人が握る；展示用のループは別種の納品であり、先にユーザーへ確認する。
 
+### ストーリーシーン（HTML 2.1.0、任意）
+
+骨子で `scene` が承認された要所だけで使う。1 枚のスライドのまま見出しと主役の基準位置を保ち、節目ごとに一つの変化を説明する。全編を縦長ページにせず、参考サイトの素材や文字演出、WebGL は持ち込まない。
+
+- 1 枚につき `[data-scene]` を一つ、直下に `<div data-scene-beat="節目の名前">` を 2–5 個置く。主役と説明を並べ、説明は同じ位置を使う。シェルは `.scene-controls` を追加する。高さを 44 論理ピクセル以上確保し、別のスライダーは作らない。主役に代替テキストを用意し、結論を色・位置・動きだけで伝えない。
+- シェルは `--scene-progress`（0→1）と `--scene-rest`（1→0）を提供する。`data-scene-expand` は `--scene-inset-x/y` でマスクを開く。`data-scene-trace` は `pathLength="1"` の SVG パスに付ける。`data-scene-part` は `--scene-x/y` で部品を移動し、`data-scene-wipe` は装飾レイヤーを左から右へ見せる。主な手法は一つに絞り、ナビゲーションでなく主役を動かす。
+- ホイールはシーン内だけで進行・逆行し、ページは送らない。タッチではスライダーを動かす。フォーカス中は矢印キーもスライダー専用。舞台ではキー・クリック・横スワイプで節目を送り、端を越えたらページ送り。前ページには最後の節目から入り、直接ジャンプは最初から始まる。入れ子のスクロール領域は `data-scene-no-scrub` で除外できる。発表者の「次のページ」カードには次の節目またはページが出る。
+- 動きを減らす設定では節目の静止画を表示する。印刷では最終ビジュアルと全節目の説明を出し、コントロールは隠す。重なりや切れを防ぐ印刷レイアウトを設ける。PPTX の対応ページでは静止図とテキストで要点を伝える。
+
+`assets/story-scenes.html` からシーンをコピーするか、`node assets/assemble.cjs assets/story-scenes.html story-scenes.html --presenter` でオフラインの見本を生成する。
+
+設計の参考：[OPPO Find X9](https://design.oppo.com/cn/product/detail/Find-X9-Pro) の画面拡張と描線、[ColorOS 17](https://www.coloros.com/version/coloros17/) の現在位置表示、[Pear](https://pear.no/) のマスクによる場面転換、[Atlas Motion](https://atlasmotion.com/) の定点分解。操作の点検には [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md) のキー、タッチ、動きを減らす設定に関する指針を参照。
+
 ## リンク
 
 リンクは 3 種類、落とし先も 3 つ。アセンブラはアセンブル時に 1 つずつ照合し（`assets/assemble.cjs` の `linkErrors`）、壊れたリンクがあればビルドを中止する。

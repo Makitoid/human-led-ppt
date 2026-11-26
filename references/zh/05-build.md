@@ -229,6 +229,19 @@ node <skill目录>/assets/assemble.cjs deck.src.html <主题>.html --ink --prese
 - `prefers-reduced-motion` 时整体关闭（壳已内置，自定义 `@keyframes` 别写 `!important` 覆盖它）。
 - **不自动播放媒体、不自动翻页**：现场讲就由人控节奏；展台循环属于另一种交付，要先跟用户确认。
 
+### 叙事场景（HTML 2.1.0，可选）
+
+只在骨架批准 `scene` 的关键页使用。一个页面仍是一张幻灯片：固定标题和视觉坐标，每个停点只解释一次变化。避免把整稿变成长滚页，也不照搬参考站的素材、字效或 WebGL。
+
+- 每页只放一个 `[data-scene]`，其中有 2–5 个作为直接子元素的 `<div data-scene-beat="停点名称">`。将固定视觉与这些说明并列，说明占同一个布局位置。壳会注入 `.scene-controls`，留出至少 44 个逻辑像素的控件高度；不要另做滑杆。视觉须有可读的替代文本，关键结论不能只靠颜色、位置或动画表达。
+- 壳提供 `--scene-progress`（0→1）和 `--scene-rest`（1→0）。`data-scene-expand` 用 `--scene-inset-x/y` 打开构图遮罩；`data-scene-trace` 用在 `pathLength="1"` 的 SVG 路径上；`data-scene-part` 用 `--scene-x/y` 设置部件最终位移；`data-scene-wipe` 在装饰图层上从左到右揭幕。同一场景只用一种主手法，动的是主体，不是导航条。
+- 滚轮只在场景内连续推进、不翻页；触屏可拖滑杆，滑杆聚焦时方向键只操作滑杆。舞台的方向键、点击和横滑依次通过停点，越过边界才翻页。反向翻入上一场景从末停点开始；页码跳转从首停点开始。嵌套滚动区可以用 `data-scene-no-scrub` 排除。演讲者窗口的「下一页」卡预览下一停点或下一页。
+- 减少动态效果时只显示离散静止状态。打印展示最终视觉和所有停点说明，隐藏控件；写打印布局，避免叠字或裁切。PPTX 不模拟滚动，用相同页面的静态图文保留结论。
+
+复制 `assets/story-scenes.html` 中对应场景，或用 `node assets/assemble.cjs assets/story-scenes.html story-scenes.html --presenter` 生成离线试玩稿。
+
+设计参考：[OPPO Find X9](https://design.oppo.com/cn/product/detail/Find-X9-Pro) 的扩幕与描线、[ColorOS 17](https://www.coloros.com/version/coloros17/) 的当前位置提示、[Pear](https://pear.no/) 的遮罩换幕、[Atlas Motion](https://atlasmotion.com/) 的固定主体与工序拆解；交互检查参考 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md) 的键盘、触屏和减少动态效果建议。
+
 ## 链接
 
 三种链接，三种落点。装配器在装配时逐个核对（`assets/assemble.cjs` 的 `linkErrors`），坏链接直接中止构建。

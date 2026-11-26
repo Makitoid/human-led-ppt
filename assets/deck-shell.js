@@ -1103,8 +1103,131 @@
     ]
   });
 
+  var sceneCopy = {
+    zh: { title: '叙事场景', keys: '在场景停点间前进 / 后退，再翻页', wheel: '在场景内连续推进；不会翻页', progress: '场景进度' },
+    ja: { title: 'ストーリーシーン', keys: 'シーンの節目を進む / 戻る、その後ページ送り', wheel: 'シーン内を連続操作（ページ送りなし）', progress: 'シーンの進行度' },
+    en: { title: 'Story scenes', keys: 'step through the scene, then page', wheel: 'scrub within the scene without paging', progress: 'Scene progress' }
+  }[LANG];
+  var scenePosition = 0;
+  var scenes = slides.map(function (slide) {
+    var el = slide.querySelector('[data-scene]');
+    if (!el) return null;
+    var beats = [].filter.call(el.children, function (child) { return child.hasAttribute('data-scene-beat'); });
+    if (beats.length < 2 || beats.length > 5) {
+      console.warn('[deck-shell] data-scene requires 2–5 direct data-scene-beat children');
+      return null;
+    }
+    var scene = { el: el, beats: beats, last: beats.length - 1, shown: -1 };
+    if (!previewMode) {
+      var controls = document.createElement('div');
+      controls.className = 'scene-controls';
+      var label = document.createElement('label');
+      label.textContent = sceneCopy.progress;
+      var range = document.createElement('input');
+      range.type = 'range'; range.min = '0'; range.max = '100'; range.step = 'any';
+      range.setAttribute('aria-label', sceneCopy.progress);
+      label.appendChild(range);
+      scene.count = document.createElement('span');
+      scene.count.setAttribute('aria-hidden', 'true');
+      controls.appendChild(label); controls.appendChild(scene.count); el.appendChild(controls);
+      scene.range = range;
+      range.addEventListener('input', function () {
+        if (scenes[cur] === scene && !sceneBlocked()) setScene(Number(range.value) * scene.last / 100, true);
+      });
+      range.addEventListener('keydown', function (e) {
+        var direction = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -1, PageUp: 1 }[e.key];
+        if (!direction && e.key !== 'Home' && e.key !== 'End') return;
+        e.preventDefault();
+        if (sceneBlocked()) return;
+        var target = direction ? sceneStop(scenePosition, direction) : e.key === 'Home' ? 0 : scene.last;
+        setScene(target, false);
+      });
+      var pending = null;
+      el.addEventListener('wheel', function (e) {
+        if (scenes[cur] !== scene || sceneBlocked() || e.ctrlKey || e.metaKey ||
+            Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.target.closest('input, select, textarea, [contenteditable], [data-mp], [data-scene-no-scrub]')) return;
+        e.preventDefault();
+        var delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 360 : 1);
+        if (pending === null) {
+          var origin = scenePosition;
+          requestAnimationFrame(function () {
+            var position = pending; pending = null;
+            if (scenes[cur] === scene && scenePosition === origin && !sceneBlocked()) setScene(position, true);
+          });
+        }
+        pending = clampScene(scene, (pending === null ? scenePosition : pending) + delta / 360);
+      }, { passive: false });
+    }
+    paintScene(scene, 0, true);
+    return scene;
+  });
+  if (!previewMode && scenes.some(Boolean)) window.__deckHelp.push({ title: sceneCopy.title, rows: [
+    [CH.keysArrows, sceneCopy.keys], [{ zh: '滚轮', ja: 'ホイール', en: 'Wheel' }[LANG], sceneCopy.wheel]
+  ] });
+
+  function navigationBlocked() {
+    return ovOpen || helpOpen() || !!screenBig || !!(mask && mask.classList.contains('show'));
+  }
+  function sceneBlocked() {
+    return navigationBlocked() ||
+      document.body.classList.contains('inking') || document.body.classList.contains('board');
+  }
+  function clampScene(scene, position) {
+    return scene && Number.isFinite(position) ? Math.max(0, Math.min(scene.last, position)) : 0;
+  }
+  function paintScene(scene, position, direct) {
+    var beat = Math.round(position);
+    var progress = (reduce.matches ? beat : position) / scene.last;
+    scene.el.classList.toggle('scene-scrubbing', direct);
+    scene.el.style.setProperty('--scene-progress', progress);
+    scene.el.style.setProperty('--scene-rest', 1 - progress);
+    if (scene.range) scene.range.value = String(position / scene.last * 100);
+    var name = scene.beats[beat].getAttribute('data-scene-beat');
+    var label = (beat + 1) + ' / ' + (scene.last + 1) + (name ? ' · ' + name : '');
+    if (scene.shown !== beat) {
+      scene.shown = beat;
+      scene.beats.forEach(function (item, index) { item.hidden = index !== beat; });
+      if (scene.range) {
+        scene.range.setAttribute('aria-valuetext', label);
+        scene.count.textContent = (beat + 1) + ' / ' + (scene.last + 1);
+      }
+    }
+    return label;
+  }
+  function setScene(position, direct, silent) {
+    var scene = scenes[cur];
+    if (!scene) return;
+    var next = clampScene(scene, position);
+    var announce = scene.shown !== Math.round(next);
+    var changed = next !== scenePosition;
+    scenePosition = next;
+    var label = paintScene(scene, next, direct);
+    if (announce && !silent && aria && document.activeElement !== scene.range) aria.textContent = sceneCopy.title + ': ' + label;
+    if (changed && !silent && !previewMode) window.dispatchEvent(new CustomEvent('deck:scene', {
+      detail: { index: cur, position: next, direct: direct }
+    }));
+  }
+  function sceneStop(position, direction) {
+    return (direction > 0 ? Math.floor(position + 0.00001) : Math.ceil(position - 0.00001)) + direction;
+  }
+  function destination(direction) {
+    var scene = scenes[cur];
+    var stop = sceneStop(scenePosition, direction);
+    if (scene && stop >= 0 && stop <= scene.last) return { index: cur, position: stop };
+    var index = cur + direction;
+    if (index < 0 || index >= N) return null;
+    return { index: index, position: direction < 0 && scenes[index] ? scenes[index].last : 0 };
+  }
+  function advance(direction, remote) {
+    if (previewMode || (!remote && navigationBlocked())) return;
+    var next = destination(direction);
+    if (!next) return;
+    if (next.index === cur) setScene(next.position, false);
+    else go(next.index, false, next.position);
+  }
+
   /* ---------- paging ---------- */
-  function go(n, skipHash) {
+  function go(n, skipHash, position) {
     n = Math.max(0, Math.min(N - 1, n));
     if (n === cur) return;
     if (cur >= 0) {
@@ -1116,6 +1239,8 @@
     }
     cur = n;
     var s = slides[cur];
+    scenePosition = 0;
+    if (scenes[cur]) setScene(position, true, true);
     s.classList.add('active');
     attachIn(s);
     runCounters(s);
@@ -1154,6 +1279,8 @@
       var clone = s.cloneNode(true);
       clone.classList.remove('active', 'leaving');
       clone.classList.add('thumb-slide');
+      var controls = clone.querySelector('.scene-controls');
+      if (controls) controls.remove();
       /* a thumbnail is a picture of the slide, not a second player: the deep clone would
          otherwise carry the injected bar and the media element along, and a control bar in
          a thumbnail answers to nothing (it reads as a broken player, and screen readers
@@ -1198,7 +1325,9 @@
   window.addEventListener('hashchange', fromHash);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) syncMask(); });
   if (reduce.addEventListener) {
-    try { reduce.addEventListener('change', function () { fit(); }); } catch (err) {}
+    try { reduce.addEventListener('change', function () {
+      fit(); if (scenes[cur]) paintScene(scenes[cur], scenePosition, true);
+    }); } catch (err) {}
   }
 
   document.addEventListener('keydown', function (e) {
@@ -1223,11 +1352,12 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
       return;
     }
+    if (scenes[cur] && t && t.closest && t.closest('button, a, select, summary') && (e.key === ' ' || e.key === 'Enter')) return;
     switch (e.key) {
       case 'ArrowRight': case 'ArrowDown': case ' ': case 'PageDown': case 'Enter':
-        e.preventDefault(); go(cur + 1); break;
+        e.preventDefault(); if (!scenes[cur] || !e.repeat) advance(1); break;
       case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
-        e.preventDefault(); go(cur - 1); break;
+        e.preventDefault(); if (!scenes[cur] || !e.repeat) advance(-1); break;
       case 'Home': e.preventDefault(); go(0); break;
       case 'End': e.preventDefault(); go(N - 1); break;
       case 'f': case 'F':
@@ -1242,15 +1372,16 @@
   // touch swipe
   var tx = null, ty = null;
   document.addEventListener('touchstart', function (e) {
-    if (previewMode) return;
+    if (previewMode || e.touches.length !== 1 || (e.target.closest && e.target.closest('.scene-controls'))) { tx = ty = null; return; }
     tx = e.touches[0].clientX; ty = e.touches[0].clientY;
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
     if (tx === null || ovOpen || previewMode) { tx = ty = null; return; }
     var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? go(cur + 1) : go(cur - 1); }
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) advance(dx < 0 ? 1 : -1);
     tx = ty = null;
   }, { passive: true });
+  document.addEventListener('touchcancel', function () { tx = ty = null; }, { passive: true });
 
   /* Links. Three kinds, three behaviours:
      - `#s5` jumps stay with the shell's hash routing (hashchange → fromHash).
@@ -1278,9 +1409,9 @@
   // click paging: right half → next, left half → previous
   document.addEventListener('click', function (e) {
     if (previewMode || ovOpen || e.defaultPrevented) return;
-    if (e.target && e.target.closest && (e.target.closest('#overview') || e.target.closest('#deckhelp') || e.target.closest('a') || e.target.closest('button'))) return;
+    if (e.target && e.target.closest && e.target.closest('#overview, #deckhelp, a, button, input, select, textarea, summary, label')) return;
     var r = stage.getBoundingClientRect();
-    (e.clientX - r.left) > r.width / 2 ? go(cur + 1) : go(cur - 1);
+    advance((e.clientX - r.left) > r.width / 2 ? 1 : -1);
   });
 
   /* ---------- boot ---------- */
@@ -1292,9 +1423,12 @@
     // to show: no reload, no white flash between pages.
     window.addEventListener('message', function (e) {
       var d = e.data;
-      if (!d || d.type !== 'preview-goto') return;
+      if (e.source !== window.parent || !d || d.type !== 'preview-goto') return;
       var n = parseInt(d.idx, 10);
-      if (isFinite(n) && n >= 0 && n < N) go(n, true);
+      if (isFinite(n) && n >= 0 && n < N) {
+        if (n !== cur) go(n, true, d.position);
+        else setScene(d.position, !!d.direct, true);
+      }
     });
     try { window.parent && window.parent.postMessage({ type: 'preview-ready' }, '*'); } catch (err) {}
   } else {
@@ -1304,6 +1438,9 @@
   requestAnimationFrame(function () { fit(); measure(); syncMask(); });
   window.addEventListener('load', function () { fit(); measure(); syncMask(); });
   window.__deck = { go: go, get index() { return cur; }, get total() { return N },
+                    advance: advance, get scenePosition() { return scenePosition; },
+                    get sceneNext() { return destination(1); },
+                    sceneSize: function (index) { return scenes[index] ? scenes[index].last + 1 : 0; },
                     get preview() { return previewMode; },
                     /* -1 unless a clip owns this window's screen; the presenter badge reads it */
                     get mediaBig() { return bigPlayerId(); },

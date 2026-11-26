@@ -42,6 +42,7 @@ Read only the current step’s reference in the chosen language. For step 2, ope
 - Inline images and backdrops. Keep audio, video and local linked files beside the HTML and include them in delivery; media uses `data-src`. Evidence badges and source footers default to off in both formats. Ask the author before showing them; only explicit approval permits `evidence_chain: on`. Keep source records regardless of display.
 - Copy the kit and selected figure from `assets/visual-templates.html`: **21 templates (11 charts, 10 diagrams), four appearances**. Update labels, units, SVG title and geometry together using its formula; examples are not evidence.
 - Motion defaults to crossfade, with in-slide reveals opt-in: one semantic group at a time, ≤800ms, no looping content or moving chrome. Honour `prefers-reduced-motion`; only an explicit preset may add ambient background drift.
+- For an approved HTML `scene`, use the shell’s opt-in story controller: 2–5 labelled stops over one stable visual, with keyboard steps, reversible wheel/range scrubbing and still states for reduced motion. Keep ordinary slides unchanged; do not add a scroll hijacker or WebGL dependency.
 - Links use relative sibling paths, http(s) or `#sN`; local files must exist. File/external links use `target="_blank" rel="noopener"`. Reject active schemes and paths escaping the delivery folder.
 - Append optional overlays in ink → presenter order. Rewrite theme/copy config for the deck, preserve key ownership and storage protocols, and keep ← / → paging. Blackboard storage is shared across slides; presenter mode has four cards and no blackboard card.
 
@@ -64,6 +65,7 @@ Keep sources, skeleton and output in the user’s target directory (default: wor
 | `assets/deck-shell.css / .js / .html` | HTML runtime and starting DOM |
 | `assets/assemble.cjs` | Inline the shell and append selected overlays |
 | `assets/visual-templates.html` | SVG gallery, shared CSS, appearances and geometry notes |
+| `assets/story-scenes.html` | Offline-assemblable example: image expansion, path tracing and fixed-frame teardown |
 | `assets/ink-overlay.html` | Optional annotation and shared blackboard |
 | `assets/presenter-overlay.html` | Optional presenter window, prompts and synchronisation |
 | `assets/pptx/` | officecli availability, spec validation, recipes, compiler, lint and fixtures |

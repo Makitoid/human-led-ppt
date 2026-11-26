@@ -274,15 +274,20 @@
     if (ctx.swaps && ctx.swaps.length) console.warn('[presenter] ' + T.contrastSwap + ctx.swaps.join(', '));
   }
   function closePresenter() { if (pw && !pw.closed) { try { pw.close(); } catch (e) {} } pw = null; }
-  function pushToPresenter(i) {
-    if (pw && !pw.closed) { try { pw.postMessage({ type: 'deck-goto', idx: i }, '*'); } catch (e) {} }
+  function nextView() {
+    if (deck.advance) return deck.sceneNext;
+    return deck.index + 1 < deck.total ? { index: deck.index + 1, position: 0 } : null;
+  }
+  function pushToPresenter(direct) {
+    if (pw && !pw.closed) { try { pw.postMessage({ type: 'deck-goto', idx: deck.index,
+      position: deck.scenePosition || 0, next: nextView(), direct: !!direct }, '*'); } catch (e) {} }
   }
 
   function buildContext() {
     var r = resolveTokens();
     var bgRGB = toRGB(r.pal.bg);
     r.mode = (lum(bgRGB) !== null && lum(bgRGB) < 0.22) ? 'dark' : 'light';
-    r.meta = slides.map(function (s, i) { return { title: captionOf(s), notes: notesOf(s) }; });
+    r.meta = slides.map(function (s, i) { return { title: captionOf(s), notes: notesOf(s), steps: deck.sceneSize ? deck.sceneSize(i) : 0 }; });
     r.canvas = CANVAS;
     r.copy = {
       cardCur: T.cardCur, cardNext: T.cardNext, cardPrompt: T.cardPrompt, cardOvw: T.cardOvw,
@@ -296,6 +301,8 @@
     r.deckTitle = document.title || '';
     r.deckUrl = deckUrl();
     r.idx = deck.index;
+    r.position = deck.scenePosition || 0;
+    r.next = nextView();
     r.total = deck.total;
     r.lang = LANG === 'zh' ? 'zh-CN' : LANG === 'ja' ? 'ja' : 'en';
     r.hasInk = !!(window.InkOverlay && window.InkOverlay.state);   /* annotation relay only makes sense with the ink layer */
@@ -472,7 +479,7 @@
   /* ---- generated presenter document: behaviour (static; reads window.__P) -- */
   var PRESENTER_JS = [
     '(function(){',
-    'var C=window.__P, idx=C.idx, total=C.total, ready={cur:false,nxt:false};',
+    'var C=window.__P, idx=C.idx, total=C.total, position=C.position, next=C.next;',
     'var ifCur=document.getElementById("if-cur"), ifNxt=document.getElementById("if-nxt");',
     'var pmt=document.getElementById("pmt-body");',
     'var IDS=["c-cur","c-nxt","c-pmt","c-ovw"], MINW=200, MINH=110;',
@@ -572,27 +579,37 @@
     '    if(strip.scrollTo)strip.scrollTo({left:want,behavior:"smooth"});else strip.scrollLeft=want}',
     '  virtualize()}',
     '/* ---- navigation ---- */',
+    'function slideLabel(index,pos){var m=C.meta[index]||{};',
+    '  return (index+1)+" / "+total+(m.steps?" · "+(Math.round(pos)+1)+"/"+m.steps:"")+" · "+(m.title||"")}',
+    'function view(f,index,pos,direct){send(f.contentWindow,{type:"preview-goto",idx:index,position:pos,direct:direct})}',
+    'var nextShown=null;',
+    'function fillPreviews(direct){',
+    '  var label=slideLabel(idx,position),curLabel=el("m-cur");',
+    '  if(curLabel.textContent!==label)curLabel.textContent=label;',
+    '  view(ifCur,idx,position,direct);',
+    '  var nextKey=next?next.index+":"+next.position:"end";',
+    '  if(nextKey===nextShown)return;nextShown=nextKey;',
+    '  var nb=ifNxt.parentElement,end=nb.querySelector(".pend");',
+    '  if(next){ifNxt.style.display="";if(end)end.remove();',
+    '    el("m-nxt").textContent=slideLabel(next.index,next.position);',
+    '    if(!ifNxt.hasAttribute("src"))ifNxt.src=C.deckUrl+"?preview="+(next.index+1);',
+    '    view(ifNxt,next.index,next.position,true);scaleOne(ifNxt)}',
+    '  else{ifNxt.style.display="none";el("m-nxt").textContent="END";',
+    '    if(!end){end=document.createElement("div");end.className="pend";',
+    '      end.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.45;font-size:14px;letter-spacing:.12em";',
+    '      end.textContent=C.copy.endOfDeck;nb.appendChild(end)}}}',
     'function fill(){var m=C.meta[idx]||{title:"",notes:""};',
-    '  el("m-cur").textContent=(idx+1)+" / "+total+" · "+m.title;',
     '  el("m-pmt").textContent=C.copy.promptMeta+" "+(idx+1);',
     '  pmt.innerHTML=m.notes|| \'<p class="empty">\'+C.copy.empty+"</p>";',
     '  el("t-count").textContent=(idx+1)+" / "+total;el("t-total").textContent=total+" "+C.copy.slideWord;',
     '  el("m-ovw").textContent=(idx+1)+" / "+total;',
-    '  var nb=ifNxt.parentElement, end=nb.querySelector(".pend");',
-    '  if(idx+1<total){ifCur.style.display="";ifNxt.style.display="";',
-    '    if(end)end.remove();el("m-nxt").textContent=(idx+2)+" / "+total+" · "+(C.meta[idx+1]||{}).title;',
-    '    send(ifNxt.contentWindow,{type:"preview-goto",idx:idx+1});scaleOne(ifNxt)}',
-    '  else{ifNxt.style.display="none";el("m-nxt").textContent="END";',
-    '    if(!end){end=document.createElement("div");end.className="pend";',
-    '      end.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.45;font-size:14px;letter-spacing:.12em";',
-    '      end.textContent=C.copy.endOfDeck;nb.appendChild(end)}}',
-    '  send(ifCur.contentWindow,{type:"preview-goto",idx:idx});scaleOne(ifCur);ovwSync()}',
-    'function nav(n,fromHost){n=Math.max(0,Math.min(total-1,n));if(n===idx&&fromHost!=="boot")return;idx=n;fill();',
-    '  if(!fromHost){tellHost({type:"presenter-goto",idx:n});tellHost({type:"presenter-media-req"})}}',
+    '  fillPreviews(true);ovwSync()}',
+    'function nav(n){if(n>=0&&n<total&&n!==idx)tellHost({type:"presenter-goto",idx:n})}',
+    'function advance(dir){tellHost({type:"presenter-step",direction:dir})}',
     'addEventListener("message",function(e){var d=e.data;if(!d)return;',
     '  if(d.type==="preview-ready"){',
     '    var f=e.source===ifCur.contentWindow?ifCur:(e.source===ifNxt.contentWindow?ifNxt:null);',
-    '    if(f){ready[f===ifCur?"cur":"nxt"]=true;scaleOne(f);send(f.contentWindow,{type:"preview-goto",idx:f===ifCur?idx:idx+1});',
+    '    if(f){scaleOne(f);if(f===ifCur)view(f,idx,position,true);else if(next)view(f,next.index,next.position,true);',
     '      if(f===ifCur){if(mfs.on)send(f.contentWindow,{type:"preview-media-fs",id:mfs.id,on:true});',
     '        if(C.hasInk)send(f.contentWindow,{type:"ink-cmd",cmd:"ask"});',
     '        /* the tile keeps its own silent media element; it needs the truth from the stage */',
@@ -611,7 +628,8 @@
     '  if(d.type==="ink-state"){if(e.source===ifCur.contentWindow)setInkChip(d.on);return}',
     '  if(d.type==="ink-cmd"&&d.cmd==="store"){tellHost({type:"ink-store",store:d.store,rev:d.rev});return}',
     '  if(d.type==="ink-store"){var m={type:"ink-cmd",cmd:"store",store:d.store,rev:d.rev};send(ifCur.contentWindow,m);send(ifNxt.contentWindow,m);return}',
-    '  if(d.type==="deck-goto"){nav(d.idx,"host")}})',
+    '  if(d.type==="deck-goto"&&e.source===peer()){var changed=idx!==d.idx;idx=d.idx;position=d.position;next=d.next;',
+    '    if(changed){fill();tellHost({type:"presenter-media-req"})}else fillPreviews(d.direct)}})',
     '/* ---- drag + resize ---- */',
     'Array.prototype.forEach.call(document.querySelectorAll("[data-drag]"),function(h){',
     '  h.addEventListener("mousedown",function(ev){if(ev.button!==0)return;',
@@ -642,13 +660,13 @@
     '/* ---- controls ---- */',
     'if(el("b-ink")){setInkChip(false);el("b-ink").addEventListener("click",function(){setInkChip(!inkOn);sendInk({type:"ink-cmd",cmd:"on",arg:inkOn})})}',
     'if(el("fs-cur"))el("fs-cur").addEventListener("click",function(){askFs(false)});',
-    'el("b-prev").addEventListener("click",function(){nav(idx-1)});',
-    'el("b-next").addEventListener("click",function(){nav(idx+1)});',
+    'el("b-prev").addEventListener("click",function(){advance(-1)});',
+    'el("b-next").addEventListener("click",function(){advance(1)});',
     'el("b-reset").addEventListener("click",resetTimer);',
     'el("b-layout").addEventListener("click",function(){try{localStorage.removeItem(KEY)}catch(e){}apply(base());save()});',
     'document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey)return;',
-    '  switch(e.key){case "ArrowRight":case "ArrowDown":case " ":case "PageDown":e.preventDefault();nav(idx+1);break;',
-    '    case "ArrowLeft":case "ArrowUp":case "PageUp":e.preventDefault();nav(idx-1);break;',
+    '  switch(e.key){case "ArrowRight":case "ArrowDown":case " ":case "PageDown":e.preventDefault();if(!e.repeat||!C.meta[idx].steps)advance(1);break;',
+    '    case "ArrowLeft":case "ArrowUp":case "PageUp":e.preventDefault();if(!e.repeat||!C.meta[idx].steps)advance(-1);break;',
     '    case "Home":nav(0);break;case "End":nav(total-1);break;',
     '    case "r":case "R":resetTimer();break;',
     '    /* Escape with the badge lit hands the screen back first — quitting the window while the',
@@ -656,8 +674,7 @@
     '    case "Escape":if(mfs.on){askFs(false);break}window.close();break}});',
     '/* ---- boot: lay out first, then load each iframe exactly once ---- */',
     'apply(read());ovwBuild();fill();',
-    'try{ifCur.src=C.deckUrl+"?preview="+(idx+1);',
-    '  if(idx+1<total)ifNxt.src=C.deckUrl+"?preview="+(idx+2)}catch(e){console.error("[presenter] iframe:",e)}',
+    'try{ifCur.src=C.deckUrl+"?preview="+(idx+1)}catch(e){console.error("[presenter] iframe:",e)}',
     'tellHost({type:"presenter-open"});tellHost({type:"presenter-media-req"})',
     '})()'
   ].join('\n');
@@ -692,9 +709,10 @@
   }, true);
 
   window.addEventListener('deck:go', function (e) {
-    pushToPresenter(e.detail.index);
+    pushToPresenter(true);
     if (drawer && drawer.classList.contains('open')) fillDrawer();
   });
+  window.addEventListener('deck:scene', function (e) { pushToPresenter(e.detail.direct); });
 
   /* ink relay: while the presenter window is open, strokes drawn in EITHER window
      must land in both. The ink layer fires 'ink:change' on every save here, and the
@@ -720,10 +738,15 @@
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (!d) return;
-    if (d.type === 'presenter-goto') {
-      if (d.idx !== deck.index) deck.go(d.idx);
+    if (d.type === 'presenter-step') {
+      if (e.source !== pw || (d.direction !== -1 && d.direction !== 1)) return;
+      if (deck.advance) deck.advance(d.direction, true);
+      else deck.go(deck.index + d.direction);
+    } else if (d.type === 'presenter-goto') {
+      if (e.source === pw && Number.isInteger(d.idx) && d.idx !== deck.index) deck.go(d.idx);
     } else if (d.type === 'presenter-open') {
-      pushToPresenter(deck.index);
+      if (e.source !== pw) return;
+      pushToPresenter(true);
       pushInk();
       pushFs();
     } else if (d.type === 'presenter-close') {

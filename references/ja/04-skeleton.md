@@ -203,6 +203,7 @@ keywords: type key sec topic title points data table compare bars emphasis ask h
 | `diagram` | 構造図：原理、アーキテクチャ、流れ、**帰属ツリー / 5-Why / フィッシュボーン**——どのブロックがあり、どうつながり、矢印がどちらを向くか。因果連鎖のノードは名詞でよい（動詞を要求する `steps` とは違う） | インライン SVG |
 | `transition` | **このページの切り替え**：まず「前のページとどんな関係か」を書き、それからトークンを与える——default `fade-400`；意味の推進には `push-right-600` / `wipe-*`；同じ対象がページをまたいで変形するなら `morph`；幕の開きや重要な提示にだけ華やかなライブラリを使い、しかも理由を 1 行書く。target に native-pptx を含むときだけ書く | `PPTX-src.json` の `slides[].transition` + `transition_why`；HTML 軌道は読まない |
 | `animation` | **このページのページ内アニメーション**：どの組を動かすか（主役 / タイトル / 本文 / カード / すべて）+ 分類（`entrance` / `emphasis` / `exit` / `motion`）+ 一言の役割。既定では書かない；`exit` / `motion` は story のときだけ、しかも理由を `why` に書く | `PPTX-src.json` の `slides[].animation`；HTML 軌道の入場アニメーションはシェルが担うので、この語は読まない |
+| `scene` | **HTML 専用、既定では省略**：固定した主役、名前を付けた 2–5 つの節目（各画面と表示文言）、連続操作で伝わること、印刷に残す静止資料 | `05-build.md` に沿って `data-scene` を 1 つ組む。ページ数はそのまま。両形式では PPTX の対応ページを静止図と文言で表現 |
 
 > 動効系の語（`transition` / `animation`）はネイティブ PPTX 軌道だけで使う；HTML 軌道は `05-build.md` の「モーション」の規律に従い、この 2 語を書かない。既定はデッキ全体が `fade-400` + ページ内アニメーションなしで、効果を変えるなら「この 2 ページの間で何が起きたか」を言えなければならない。
 

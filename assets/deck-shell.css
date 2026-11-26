@@ -25,6 +25,23 @@ body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sa
 /* entrance: deck may replace this with its own animations */
 .slide.active *{animation-fill-mode:both}
 
+[data-scene]{--scene-progress:0;--scene-rest:1;--scene-duration:360ms;--scene-ease:cubic-bezier(.22,.75,.24,1);touch-action:pan-y pinch-zoom}
+[data-scene].scene-scrubbing{--scene-duration:0ms}
+[data-scene] > [data-scene-beat][hidden]{display:none !important}
+[data-scene-part]{transform:translate(calc(var(--scene-x,0px)*var(--scene-progress)),calc(var(--scene-y,0px)*var(--scene-progress)));
+  transition:transform var(--scene-duration) var(--scene-ease)}
+[data-scene-trace]{stroke-dasharray:1;stroke-dashoffset:var(--scene-rest);
+  transition:stroke-dashoffset var(--scene-duration) var(--scene-ease)}
+[data-scene-wipe]{clip-path:inset(0 calc(100%*var(--scene-rest)) 0 0) fill-box;
+  transition:clip-path var(--scene-duration) var(--scene-ease)}
+[data-scene-expand]{clip-path:inset(calc(var(--scene-inset-y,18%)*var(--scene-rest)) calc(var(--scene-inset-x,20%)*var(--scene-rest)));
+  transition:clip-path var(--scene-duration) var(--scene-ease)}
+.scene-controls{display:flex;align-items:center;gap:16px;width:max-content;max-width:100%;font-size:16px;
+  font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg)}
+.scene-controls label{display:flex;align-items:center;gap:14px}
+.scene-controls input{width:170px;min-height:56px;margin:0;accent-color:var(--accent);cursor:pointer}
+.scene-controls input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
 /* ---------- speaker notes: never rendered ---------- */
 .notes{display:none !important}
 
@@ -319,4 +336,8 @@ a.file-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;bor
      the bar and the scrub line are meaningless on paper */
   .mp-bar,.mp-track{display:none !important}
   .mp-el{break-inside:avoid}
+  .slide:has([data-scene]){height:auto;min-height:720px;overflow:visible}
+  [data-scene]{--scene-progress:1 !important;--scene-rest:0 !important;--scene-duration:0ms !important}
+  [data-scene] > [data-scene-beat][hidden]{display:block !important}
+  .scene-controls{display:none !important}
 }

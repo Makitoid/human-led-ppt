@@ -223,6 +223,19 @@ Motion is presentation discipline, not decoration: by default there is one cross
 - Under `prefers-reduced-motion` everything is off (built into the shell — do not defeat it with `!important` in your own `@keyframes`).
 - **No autoplaying media, no auto-advance**: a live talk is paced by a person; a looping booth build is a different deliverable and needs the user's sign-off first.
 
+### Story scenes (HTML 2.1.0, opt-in)
+
+Use a scene only on a key slide whose skeleton approves `scene`. It is still one slide: preserve the title and the visual's frame of reference; explain one change per stop. Do not turn the deck into a long-scroll page or copy a reference site's assets, typography effects or WebGL.
+
+- Use one `[data-scene]` per slide and 2–5 direct `<div data-scene-beat="Stop name">` children. Keep the visual alongside the captions, which share one layout slot. The shell adds `.scene-controls`; reserve at least 44 logical pixels of height and do not make another slider. Give the visual an accessible text alternative; never rely on colour, position or motion alone for a conclusion.
+- The shell supplies `--scene-progress` (0→1) and `--scene-rest` (1→0). `data-scene-expand` opens a frame mask using `--scene-inset-x/y`; `data-scene-trace` goes on an SVG path with `pathLength="1"`; `data-scene-part` displaces a part by `--scene-x/y`; `data-scene-wipe` reveals a decorative layer from left to right. Use one primary technique per scene; move the subject, not the navigation.
+- Wheel input scrubs within the scene and never pages. On touch, drag the slider; while focused, arrow keys operate it without paging. Stage keys, clicks and horizontal swipes step through stops before paging. Paging backwards enters a previous scene at its last stop; direct jumps enter at the first. Exclude nested scroll areas with `data-scene-no-scrub`. The presenter’s Next card shows the next stop or slide.
+- Reduced motion uses discrete still states. Print shows the final visual and every stop's caption, with no controls; set a print layout to avoid overlaps or clipping. Use a still visual and text on the corresponding PPTX slide rather than simulating scroll.
+
+Copy a scene from `assets/story-scenes.html`, or run `node assets/assemble.cjs assets/story-scenes.html story-scenes.html --presenter` to build the offline example.
+
+References: [OPPO Find X9](https://design.oppo.com/cn/product/detail/Find-X9-Pro) for expansion and path tracing, [ColorOS 17](https://www.coloros.com/version/coloros17/) for orientation, [Pear](https://pear.no/) for masked transitions, and [Atlas Motion](https://atlasmotion.com/) for fixed-frame teardown. Interaction checks draw on [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md) for keyboard, touch and reduced motion.
+
 ## Links
 
 Three kinds of link, three landing points. The assembler checks each one as it assembles (`linkErrors` in `assets/assemble.cjs`); a broken link stops the build outright.

@@ -321,6 +321,12 @@ async () => {
 - Static side: `grep -nEo '<a[^>]*href="(javascript|vbscript|data):' <topic>.html` must return 0 lines; for every `href` that is a relative path, confirm the target file sits in the same directory as the `.html` (assembly's `linkErrors` checked once already — here you confirm the delivery folder really holds it).
 - Click a local link once more on a real machine: the browser opens the file somewhere new and the deck itself is not replaced; if it does not open, `target` is missing or the file was not copied along.
 
+### 2.6 Story scenes (when `scene` is used)
+
+- Walk every stop using the keyboard, clicks and horizontal swipes. The page number must not change early; going backwards enters a scene at its last stop. Try the wheel and touch slider in both directions; reaching an end must not page or affect overview and media controls.
+- Check that copy is readable, layers do not obscure titles, and focus is visible at every stop. With reduced motion, each stop still communicates its point. Print preview shows the final visual and all stop captions without controls or clipping.
+- With the presenter layer, check that Current matches the audience and Next shows the next stop or slide. The presenter’s navigation buttons must also honour stops.
+
 ## 3. Number audit (never skip)
 
 Walk **every number and claim on screen** back to a specific row of the source file:

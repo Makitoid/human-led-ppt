@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一盏工作灯 · HTML 叙事场景</title>
+<style>/*__SHELL_CSS__*/</style>
+<style>
+  :root{--bg:#edf2e9;--ink:#182d25;--accent:#22664f;--rule:#b4c4b9;--paper:#fafcf7}
+  .slide{padding:58px 72px;overflow:hidden}
+  .slide-head{position:relative;z-index:2}
+  .kicker{font-size:18px;color:var(--accent);margin:0 0 8px}
+  h1,h2,h3,p,figure{margin:0}
+  h1,h2{font-size:58px;line-height:1.12;letter-spacing:-.035em}
+  h3{font-size:34px;line-height:1.2;margin-bottom:14px}
+  .deck-scene{display:grid;grid-template:1fr 56px / 332px 1fr;gap:18px 32px;height:470px;margin-top:32px}
+  .deck-scene figure{grid-area:1/2/3/3;background:var(--paper);min-height:0;overflow:hidden}
+  .deck-scene svg{display:block;width:100%;height:100%}
+  .beat{grid-area:1/1;align-self:center;padding:22px 0;border-block:1px solid var(--rule)}
+  .beat p,.closing p{font-size:23px;line-height:1.55;max-width:30ch}
+  .scene-controls{grid-area:2/1}
+  .surface{fill:var(--paper)}
+  .panel{fill:#d4e4d9}
+  .deep{fill:var(--ink)}
+  .accent{fill:var(--accent)}
+  .line{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  .guide{fill:none;stroke:var(--rule);stroke-width:1.5;stroke-dasharray:5 7}
+  .svg-label{font-size:24px;fill:var(--ink);font-weight:600}
+  .closing{display:grid;align-content:center;gap:32px;background:var(--ink);color:var(--paper)}
+  .closing .kicker{color:#b8d4c6}
+  .closing h2{font-size:94px;max-width:10em}
+  @media print{
+    .slide:has([data-scene]){padding:32px 48px}
+    .slide:has([data-scene]) h1,.slide:has([data-scene]) h2{font-size:36px}
+    .deck-scene{display:block;height:auto}
+    .deck-scene figure{height:250px}
+    .beat{padding:10px 0;break-inside:avoid}
+    .beat h3{font-size:22px;margin-bottom:4px}
+    .beat p{max-width:none;font-size:16px}
+    .closing{background:var(--paper);color:var(--ink)}
+    .closing .kicker{color:var(--accent)}
+  }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+  <section class="slide" data-i="1">
+    <header class="slide-head">
+      <p class="kicker">一盏工作灯 / 开场</p>
+      <h1>先看光落在哪里</h1>
+    </header>
+    <div class="deck-scene" data-scene>
+      <figure>
+        <svg viewBox="0 0 720 470" role="img" aria-label="工作灯将光集中在桌面；遮罩打开后，灯架和工作台一同显现。">
+          <rect width="720" height="470" class="deep"/>
+          <g data-scene-expand>
+            <rect width="720" height="470" fill="#dbe7d8"/>
+            <path d="M0 362H720V470H0Z" fill="#acc8b6"/>
+            <path d="M380 162L240 362H574L470 162Z" fill="#fdf9cf"/>
+            <ellipse cx="408" cy="363" rx="170" ry="29" fill="#fdf9cf"/>
+            <path d="M542 356L518 112L423 130" class="line" style="stroke-width:12"/>
+            <path d="M498 357H583M378 164L401 112H453L477 164Z" class="deep" stroke="var(--ink)" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M316 351L398 334L486 355L409 379Z" class="surface" stroke="var(--rule)" stroke-width="2"/>
+          </g>
+        </svg>
+      </figure>
+      <div class="beat" data-scene-beat="局部"><h3>先给一个局部</h3><p>从桌面上的这块光开始。滚动或按 →，再看它来自哪里。</p></div>
+      <div class="beat" data-scene-beat="全景"><h3>再交代环境</h3><p>镜头打开后，灯、桌面和纸面留在同一画面里，不用重新找焦点。</p></div>
+    </div>
+    <aside class="notes">先指出桌面的光斑，再按右键扩幕。画面改变，光斑不换位置。</aside>
+  </section>
+  <section class="slide" data-i="2">
+    <header class="slide-head">
+      <p class="kicker">一盏工作灯 / 路径</p>
+      <h2>光是怎么到达桌面的？</h2>
+    </header>
+    <div class="deck-scene" data-scene>
+      <figure>
+        <svg viewBox="0 0 720 470" role="img" aria-label="光从光源出发，经过扩散层，最后到达桌面。">
+          <rect width="720" height="470" class="surface"/>
+          <path d="M109 154C225 154 241 250 357 250S489 346 605 346" class="guide"/>
+          <path d="M109 154C225 154 241 250 357 250S489 346 605 346" class="line" pathLength="1" data-scene-trace=""/>
+          <g class="accent"><circle cx="109" cy="154" r="9"/><circle cx="357" cy="250" r="9"/><circle cx="605" cy="346" r="9"/></g>
+          <g class="svg-label" text-anchor="middle"><text x="109" y="116">光源</text><text x="357" y="214">扩散层</text><text x="605" y="311">桌面</text></g>
+          <rect x="546" y="374" width="118" height="22" rx="3" class="panel"/>
+        </svg>
+      </figure>
+      <div class="beat" data-scene-beat="光源"><h3>光源</h3><p>先定位起点。浅色虚线给出了完整路径，方向先于细节。</p></div>
+      <div class="beat" data-scene-beat="扩散层"><h3>扩散层</h3><p>顺着实线到第二个节点：光先经过扩散层，再继续向桌面移动。</p></div>
+      <div class="beat" data-scene-beat="桌面"><h3>桌面</h3><p>最后到达使用者真正关心的位置。向回滚，可以把路径倒回来看。</p></div>
+    </div>
+    <aside class="notes">按右键经过光源、扩散层、桌面。强调描线跟输入走，不需要等自动动画。</aside>
+  </section>
+  <section class="slide" data-i="3">
+    <header class="slide-head">
+      <p class="kicker">一盏工作灯 / 拆解</p>
+      <h2>不换机位，拆开灯头</h2>
+    </header>
+    <div class="deck-scene" data-scene>
+      <figure>
+        <svg viewBox="0 0 720 470" role="img" aria-label="灯头在同一镜头下拆为上盖、光源与扩散片。">
+          <rect width="720" height="470" class="surface"/>
+          <path d="M93 237H635M363 44V421" class="guide"/>
+          <g data-scene-part style="--scene-y:-106px">
+            <path d="M199 207L363 151L527 207L363 273Z" class="deep"/>
+            <path d="M223 204L365 158L500 205L364 253Z" fill="#537c69"/>
+          </g>
+          <g>
+            <path d="M199 225L363 180L527 225V253L364 313L199 253Z" class="panel" stroke="var(--accent)" stroke-width="2"/>
+            <circle cx="363" cy="243" r="26" fill="#fdf9cf" stroke="var(--accent)" stroke-width="2"/>
+          </g>
+          <g data-scene-part style="--scene-y:90px">
+            <path d="M199 257L363 220L527 257V275L363 335L199 275Z" fill="#d1e0d6" stroke="var(--accent)" stroke-width="2"/>
+            <path d="M199 257L363 220L527 257L363 316Z" class="surface" stroke="var(--accent)" stroke-width="2"/>
+            <path d="M228 258L363 229L500 258L363 305Z" fill="#d5e4d9" data-scene-wipe=""/>
+          </g>
+        </svg>
+      </figure>
+      <div class="beat" data-scene-beat="外形"><h3>外形</h3><p>先看灯头装在一起时的轮廓，以中轴作为接下来拆解的参照。</p></div>
+      <div class="beat" data-scene-beat="结构"><h3>结构</h3><p>上盖和扩散片沿中轴分开；光源留在原处，不必重新辨认主体。</p></div>
+      <div class="beat" data-scene-beat="作用"><h3>作用</h3><p>光源在中间发光，最下方的扩散片把集中的亮点摊开，让桌面上的光更均匀。</p></div>
+    </div>
+    <aside class="notes">按右键停在结构层。讲完三部分的相对位置，再走到最后的作用层。</aside>
+  </section>
+  <section class="slide closing" data-i="4">
+    <header class="slide-head"><p class="kicker">一盏工作灯 / 收束</p><h2>把变化留给关键一幕。</h2></header>
+    <p>这一页没有滚动效果。需要停下来的地方，就用一页静态幻灯片。</p>
+    <aside class="notes">这一页不动。按左键可以回到上一页的最后一个停点。</aside>
+  </section>
+</div></div>
+<div id="overview" role="dialog" aria-label="页面总览"></div>
+<div id="aria" aria-live="polite"></div>
+<div id="rotate-mask"><div class="ico"></div><p>请横屏观看</p><p class="sm">旋转设备，或用更宽的窗口打开</p></div>
+<script>/*__SHELL_JS__*/</script>
+</body>
+</html>

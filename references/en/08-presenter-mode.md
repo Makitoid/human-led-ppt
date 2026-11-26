@@ -72,6 +72,8 @@ belongs to the audience window.
 Sync is **bidirectional**: paging the audience window moves the previews; paging from the presenter
 window moves the audience window.
 
+On a `scene` slide, arrow keys and the navigation buttons move through stops first. Current tracks the audience’s scrub position. Next shows the next stop, or the next slide when the scene ends. The filmstrip still jumps directly between slides.
+
 ## 3. The preview is the deck itself, not a screenshot
 
 The card shows the same HTML file reopened with `?preview=N`. The shell recognises that parameter
@@ -96,10 +98,11 @@ preview from flashing white):
 
 | Message | Direction | Purpose |
 |---|---|---|
-| `deck-goto {idx}` | audience → presenter | previews follow |
-| `presenter-goto {idx}` | presenter → audience | reverse paging |
+| `deck-goto {idx,position,next,direct}` | audience → presenter | sync slide, scene position and the next view |
+| `presenter-goto {idx}` | presenter → audience | jump to a slide |
+| `presenter-step {direction}` | presenter → audience | step to a story stop, or page at the boundary |
 | `presenter-open` | presenter → audience | handshake: push the current page so opening the window never lands on slide 1 |
-| `preview-goto {idx}` | presenter → iframe inside a card | change page without reload |
+| `preview-goto {idx,position,direct}` | presenter → iframe inside a card | update slide or scene position without reloading |
 | `preview-ready` | iframe → presenter | triggers that reposition |
 | `media-fs {id,on}` | iframe inside a card → presenter; audience → presenter | someone wants the audience window's screen (§3.6). `id` is which `[data-mp]`, and both windows count them from the same DOM order, so it works as an address |
 | `presenter-media-fs {id,on}` | presenter → audience | tells the audience window to enter / leave video fullscreen |
