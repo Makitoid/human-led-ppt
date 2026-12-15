@@ -71,3 +71,10 @@ Keep sources, skeleton and output in the user’s target directory (default: wor
 | `assets/pptx/` | officecli availability, spec validation, recipes, compiler, lint and fixtures |
 
 Detailed fields, commands, exceptions and checks belong to the step references. Read them on entering that step rather than duplicating them here.
+
+## Everywhere slide-review handoff
+
+- When review notes include an HTML element selector, treat it as the primary locator for the requested edit and use the slide number and element summary as context. Verify that the selector still resolves in the current source before editing, since the deck may have changed after review.
+- Keep the approved skeleton and source records aligned with substantive deck changes. Rebuild through the normal HTML or PPTX workflow and run the matching verification step after edits.
+- The Everywhere slide-review mod consumes this skill's existing `#stage > .slide` and `?preview=N` / `preview-goto` contracts. Keep those contracts stable when changing the deck shell, and preserve the presenter's and media controls' ownership of their UI.
+- Do not copy the skill into the mod package. Read the installed `SKILL.md` and the relevant current-language reference when starting a task so skill edits can take effect without rebuilding or reloading the mod.
