@@ -4,7 +4,7 @@
 
 **A human-led, agent-assisted presentation skill.** You choose the topic, style and wording; the agent handles evidence, structure and building. HTML is the primary format, with native PPTX support. Building starts after you approve the skeleton.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.1.0](https://img.shields.io/badge/version-2.1.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.2.0](https://img.shields.io/badge/version-2.2.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
 
 > [!note]
 > This project has moved to Codeberg for development. GitHub is kept only as a synchronized mirror.
@@ -22,7 +22,7 @@ Copy `human-led-ppt/` into your skills directory, reload the session and invoke 
 | Format               | Best for                                                    | Delivery                                              |
 | -------------------- | ----------------------------------------------------------- | ----------------------------------------------------- |
 | HTML (primary)       | Offline presenting, interaction, annotation and two windows | `.html`; include sibling media and local linked files |
-| PPTX (compatibility) | File submission and continued editing in PowerPoint         | `.pptx`, `-PPTX-src.json`, `-PPTX-qa.md`              |
+| PPTX (compatibility) | File submission and continued editing in PowerPoint         | `.pptx`              |
 | Both                 | Presenting and editable handover                            | Shared sources; separate skeletons, builds and checks |
 
 You choose in step 1; the agent does not choose for you. HTML embeds images and needs no external libraries. PPTX relies on installed fonts and the PowerPoint environment.
@@ -47,9 +47,13 @@ You choose in step 1; the agent does not choose for you. HTML embeds images and 
 - **HTML story scenes (2.1.0)**: expand a visual, trace a path or take a subject apart in a fixed frame. Scrub with the wheel or walk through stops by keyboard, with synced presenter previews. [Build and try the demo](references/en/05-build.md#story-scenes-html-210-opt-in).
 - **Optional features**: media transport, evidence badges enabled per deck, annotation and presenter mode.
 
+Keep the finished deck, skeleton and source notes in the delivery directory. Put HTML and PPTX working files in its `tmp/` subdirectory.
+
+Use the dedicated Everywhere mod to preview HTML slides, annotate selected elements and submit notes to the chat. [Slide Review for Everywhere](https://github.com/Makitoid/slide-review-for-everywhere).
+
 ## PPTX boundaries
 
-- All environments use **officecli**. `assets/pptx/detect-engine.cjs` checks availability only; if missing, immediately guide the user to install the binary. Evidence badges and source footers are hidden until the author explicitly approves them.
+- Everywhere builds PPTX with its bundled **officecli** and skips installation and availability checks. For standalone builds, the compiler checks the binary version and supplies installation guidance. Evidence badges and source footers require the author’s approval.
 - officecli requires `1.0.159`; non-fade transitions and in-slide animation require `1.0.160`. Install only the binary; never run `officecli install`.
 - Native objects compile from `PPTX-src.json`. Rebuilding overwrites manual PowerPoint edits; confirm the editing approach after delivery.
 - Arbitrary existing PPTX redesign and corporate masters are unsupported; complex charts may degrade. Without PowerPoint, screenshots do not prove pixel or playback parity.

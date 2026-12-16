@@ -9,7 +9,7 @@ The user owns topic, style and wording. The agent owns evidence, structure and i
 
 Language: `references/zh/` is the Chinese original (中文母本), `references/en/` and `references/ja/` are its English and Japanese mirrors — same content, so a revision touches all three. Work entirely inside the folder matching the user's language.
 
-Version 2.1.0 (2026-11-25) · License: MIT, copyright Makitoid Wang (see `LICENSE`).
+Version 2.2.0 (2026-12-16) · License: MIT, copyright Makitoid Wang (see `LICENSE`).
 
 ## Workflow
 
@@ -48,15 +48,15 @@ Read only the current step’s reference in the chosen language. For step 2, ope
 
 ## PPTX implementation
 
-- Run `assets/pptx/detect-engine.cjs` first to check officecli availability. All environments use officecli; do not identify the harness or scan host plugins. If missing, immediately guide the user through binary installation and verify `officecli --version`; never run `officecli install`. Minimum: 1.0.159; non-fade transitions or element animation: 1.0.160.
-- Compile `<topic>-PPTX-src.json` through `assets/pptx/build.cjs` and its recipes. Do not hand-edit OOXML or bypass the compiler with ad hoc commands.
+- Everywhere bundles officecli. Build directly with `--bundled-officecli` and skip availability checks and installation steps. Outside Everywhere, the compiler checks the standalone binary during a full build and gives installation guidance if needed. Minimum: 1.0.159; non-fade transitions or element animation: 1.0.160.
+- Compile `tmp/<topic>-PPTX-src.json` through `assets/pptx/build.cjs` and its recipes. Do not hand-edit OOXML or bypass the compiler with ad hoc commands.
 - Default to `fade-400` and no element animation. Select `calm` / `story`, effect reasons and budgets from `05b-pptx.md` §4; `lib.cjs` enforces tokens and motion policy. Only shapes and charts animate; ≤6 elements per page.
 - Verify with `lint.cjs`, officecli validate/issues and per-page rendering. Report read-back warnings and playback limits.
 - Rework updates sources/skeleton, then JSON, recompiles and rechecks. Rebuilding overwrites manual PowerPoint edits. After delivery, confirm whether to rebuild or make a minimal in-place edit, and disclose any resulting spec drift.
 
 ## Files and resources
 
-Keep sources, skeleton and output in the user’s target directory (default: working directory). Localise filenames: `-sources.md` / `-资料总结.md` / `-資料まとめ.md`; `-HTML-PPT-skeleton.md` / `-HTML-PPT骨架.md` / `-HTML-PPT骨子.md`; or the corresponding `-PPTX-` skeleton. PPTX also delivers `-PPTX-src.json` and `-PPTX-qa.md`.
+Keep the deck, source notes and approved skeleton in the user’s target directory (default: working directory). Create a `tmp/` subdirectory there for intermediate files in every workflow, including HTML templates, working assets, preview builds, screenshots, PPTX specs, command batches and QA reports. Keep files needed by the finished HTML, including linked media and documents, beside it. Localise filenames: `-sources.md` / `-资料总结.md` / `-資料まとめ.md`; `-HTML-PPT-skeleton.md` / `-HTML-PPT骨架.md` / `-HTML-PPT骨子.md`; or the corresponding `-PPTX-` skeleton.
 
 `references/zh/`, `references/en/` and `references/ja/` mirror each other, one document per step.
 
@@ -74,7 +74,8 @@ Detailed fields, commands, exceptions and checks belong to the step references. 
 
 ## Everywhere slide-review handoff
 
-- When review notes include an HTML element selector, treat it as the primary locator for the requested edit and use the slide number and element summary as context. Verify that the selector still resolves in the current source before editing, since the deck may have changed after review.
+- Install and enable [Slide Review for Everywhere](https://github.com/Makitoid/slide-review-for-everywhere) to review a built HTML deck. When the user requests review, call `open_review` with the absolute path to the assembled HTML. Use the returned ID with `read_review` to fetch saved notes or `wait_for_review` when asked to wait for a submission. With the mod enabled, users can also open the deck from the Slide Review page and submit their notes through chat.
+- When review notes include an HTML element selector, use it as the primary locator and use the slide number and element summary as context. Verify it against the current HTML before editing the corresponding source in `tmp/`.
 - Keep the approved skeleton and source records aligned with substantive deck changes. Rebuild through the normal HTML or PPTX workflow and run the matching verification step after edits.
 - The Everywhere slide-review mod consumes this skill's existing `#stage > .slide` and `?preview=N` / `preview-goto` contracts. Keep those contracts stable when changing the deck shell, and preserve the presenter's and media controls' ownership of their UI.
 - Do not copy the skill into the mod package. Read the installed `SKILL.md` and the relevant current-language reference when starting a task so skill edits can take effect without rebuilding or reloading the mod.

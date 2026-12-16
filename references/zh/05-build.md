@@ -21,19 +21,21 @@
 
 单文件：`<style>` 与 `<script>` 全部内联，零网络请求、零 localStorage。以 `assets/deck-shell.html` 为起手模板——它里面留了两个 SHELL 占位符（用注释符号包着）——用附带的装配脚本内联，脚本会全局替换、校验没有占位符残留，失败时只输出一行原因：
 
+先在交付目录创建 `tmp/`。HTML 源稿、临时样式、脚本、素材和预览稿都放在其中。成品引用的本地文件路径按最终 HTML 的位置解析，随成品交付的媒体和链接文件放在 HTML 旁。
+
 ```bash
-node <skill目录>/assets/assemble.cjs deck.src.html <主题>.html     # --css <文件> / --js <文件> 可覆盖默认路径
+node <skill目录>/assets/assemble.cjs tmp/deck.src.html <主题>.html     # --css <文件> / --js <文件> 可覆盖默认路径
 
 # 需要第 7、8 步的叠加层时，装配时一并挂上（顺序固定：先 ink 后 presenter）
-node <skill目录>/assets/assemble.cjs deck.src.html <主题>.html \
+node <skill目录>/assets/assemble.cjs tmp/deck.src.html <主题>.html \
   --ink <skill目录>/assets/ink-overlay.html \
   --presenter <skill目录>/assets/presenter-overlay.html
 
 # --ink / --presenter 也可以只写开关名，默认取装配脚本同目录下的同名文件
-node <skill目录>/assets/assemble.cjs deck.src.html <主题>.html --ink --presenter
+node <skill目录>/assets/assemble.cjs tmp/deck.src.html <主题>.html --ink --presenter
 ```
 
-典型流程：把 `deck-shell.html` 复制成 `deck.src.html`，把三张示例页换成骨架里的真实页面，补上自己的主题 CSS，再跑装配脚本生成 `<主题>.html`。保留那份可编辑副本——已经内联了交互壳的文件很难手改。不要手工复制粘贴 CSS/JS：只要有一处占位符没替换干净，成品会安静地丢掉导航功能。改交互壳本身是低频操作；真改了，先 `node --check assets/deck-shell.js` 抓语法错误。
+典型流程：把 `deck-shell.html` 复制成 `tmp/deck.src.html`，把三张示例页换成骨架里的真实页面，补上自己的主题 CSS，再跑装配脚本生成 `<主题>.html`。保留那份可编辑副本——已经内联了交互壳的文件很难手改。不要手工复制粘贴 CSS/JS：只要有一处占位符没替换干净，成品会安静地丢掉导航功能。改交互壳本身是低频操作；真改了，先 `node --check assets/deck-shell.js` 抓语法错误。
 
 叠加层**不得**手写进 `<body>`：两个文件都靠装配器整段拼到 `</body>` 之前（用 slice/join 而非 replace，因为叠加层里带 `$`）。启用演讲者模式时先读第 8 步——它要求改两个配置块，并且提示词只能来自骨架 §7。
 
@@ -238,7 +240,7 @@ node <skill目录>/assets/assemble.cjs deck.src.html <主题>.html --ink --prese
 - 滚轮只在场景内连续推进、不翻页；触屏可拖滑杆，滑杆聚焦时方向键只操作滑杆。舞台的方向键、点击和横滑依次通过停点，越过边界才翻页。反向翻入上一场景从末停点开始；页码跳转从首停点开始。嵌套滚动区可以用 `data-scene-no-scrub` 排除。演讲者窗口的「下一页」卡预览下一停点或下一页。
 - 减少动态效果时只显示离散静止状态。打印展示最终视觉和所有停点说明，隐藏控件；写打印布局，避免叠字或裁切。PPTX 不模拟滚动，用相同页面的静态图文保留结论。
 
-复制 `assets/story-scenes.html` 中对应场景，或用 `node assets/assemble.cjs assets/story-scenes.html story-scenes.html --presenter` 生成离线试玩稿。
+复制 `assets/story-scenes.html` 中对应场景，或用 `node assets/assemble.cjs assets/story-scenes.html tmp/story-scenes.html --presenter` 生成离线试玩稿。
 
 设计参考：[OPPO Find X9](https://design.oppo.com/cn/product/detail/Find-X9-Pro) 的扩幕与描线、[ColorOS 17](https://www.coloros.com/version/coloros17/) 的当前位置提示、[Pear](https://pear.no/) 的遮罩换幕、[Atlas Motion](https://atlasmotion.com/) 的固定主体与工序拆解；交互检查参考 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md) 的键盘、触屏和减少动态效果建议。
 

@@ -21,20 +21,22 @@
 
 単一ファイル：`<style>` と `<script>` はすべてインライン化し、ネットワークリクエストはゼロ、localStorage もゼロです。`assets/deck-shell.html` を出発点にしてください——このファイルには 2 つのシェル用プレースホルダ（SHELL_CSS / SHELL_JS、コメント記号で囲んである）があり——同梱のアセンブラでインライン化します。アセンブラは全体を置換し、プレースホルダが残っていないことを検証し、失敗時は 1 行のメッセージで落ちます：
 
+納品先に `tmp/` を作り、HTML の原稿、作業用スタイル、スクリプト、素材、プレビューを置く。完成版のローカルリンクは出力先を起点とし、再生やリンクに必要なファイルは完成版 HTML と同じ階層に置く。
+
 ```bash
-node <skill dir>/assets/assemble.cjs deck.src.html <トピック>.html     # --css <ファイル> / --js <ファイル> は既定のパスを上書きする
+node <skill dir>/assets/assemble.cjs tmp/deck.src.html <トピック>.html     # --css <ファイル> / --js <ファイル> は既定のパスを上書きする
 
 # ステップ 7 / ステップ 8 のレイヤーを載せるとき（順序は固定：ink が先、presenter が最後）
-node <skill dir>/assets/assemble.cjs deck.src.html <トピック>.html \
+node <skill dir>/assets/assemble.cjs tmp/deck.src.html <トピック>.html \
   --ink <skill dir>/assets/ink-overlay.html \
   --presenter <skill dir>/assets/presenter-overlay.html
 
 # レイヤーのフラグはどちらもスイッチ名だけで書ける——その場合は同名のファイルが
 # アセンブラと同じディレクトリにあるものとして扱われる。つまり上の 2 つのパスそのものである
-node <skill dir>/assets/assemble.cjs deck.src.html <トピック>.html --ink --presenter
+node <skill dir>/assets/assemble.cjs tmp/deck.src.html <トピック>.html --ink --presenter
 ```
 
-典型的な流れ：`deck-shell.html` を `deck.src.html` にコピーし、3 枚のサンプルスライドを骨子の実ページに差し替え、自分のテーマ CSS を足してから、アセンブラを実行して `<トピック>.html` を生成します。編集可能なコピーは残しておいてください——シェルをインライン化したファイルは手で直すのが格段に難しいです。CSS/JS を手でコピーしてはならない：置換し損ねた、あるいは一部しか置換されなかったプレースホルダが 1 つあるだけで、デッキは静かにナビゲーションを失います。シェル自体の編集は稀です；するなら `node --check assets/deck-shell.js` がアセンブラ前に構文エラーを捕まえます。
+典型的な流れ：`deck-shell.html` を `tmp/deck.src.html` にコピーし、3 枚のサンプルスライドを骨子の実ページに差し替え、自分のテーマ CSS を足してから、アセンブラを実行して `<トピック>.html` を生成します。編集可能なコピーは残しておいてください——シェルをインライン化したファイルは手で直すのが格段に難しいです。CSS/JS を手でコピーしてはならない：置換し損ねた、あるいは一部しか置換されなかったプレースホルダが 1 つあるだけで、デッキは静かにナビゲーションを失います。シェル自体の編集は稀です；するなら `node --check assets/deck-shell.js` がアセンブラ前に構文エラーを捕まえます。
 
 任意のレイヤーも `<body>` に手書きしないでください：どちらもアセンブラが `</body>` の直前へ丸ごと連結します（replace ではなく slice/join——レイヤーに `$` の並びが含まれるため）。発表者モードを有効にするなら先にステップ 8 を読んでください——2 つの設定ブロックを書き直す必要があり、そのプロンプトは骨子 §7 からのみ取ってよい。
 
@@ -231,7 +233,7 @@ node <skill dir>/assets/assemble.cjs deck.src.html <トピック>.html --ink --p
 - ホイールはシーン内だけで進行・逆行し、ページは送らない。タッチではスライダーを動かす。フォーカス中は矢印キーもスライダー専用。舞台ではキー・クリック・横スワイプで節目を送り、端を越えたらページ送り。前ページには最後の節目から入り、直接ジャンプは最初から始まる。入れ子のスクロール領域は `data-scene-no-scrub` で除外できる。発表者の「次のページ」カードには次の節目またはページが出る。
 - 動きを減らす設定では節目の静止画を表示する。印刷では最終ビジュアルと全節目の説明を出し、コントロールは隠す。重なりや切れを防ぐ印刷レイアウトを設ける。PPTX の対応ページでは静止図とテキストで要点を伝える。
 
-`assets/story-scenes.html` からシーンをコピーするか、`node assets/assemble.cjs assets/story-scenes.html story-scenes.html --presenter` でオフラインの見本を生成する。
+`assets/story-scenes.html` からシーンをコピーするか、`node assets/assemble.cjs assets/story-scenes.html tmp/story-scenes.html --presenter` でオフラインの見本を生成する。
 
 設計の参考：[OPPO Find X9](https://design.oppo.com/cn/product/detail/Find-X9-Pro) の画面拡張と描線、[ColorOS 17](https://www.coloros.com/version/coloros17/) の現在位置表示、[Pear](https://pear.no/) のマスクによる場面転換、[Atlas Motion](https://atlasmotion.com/) の定点分解。操作の点検には [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md) のキー、タッチ、動きを減らす設定に関する指針を参照。
 

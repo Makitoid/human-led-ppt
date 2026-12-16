@@ -21,20 +21,22 @@ Build strictly from skeleton + source file. **Add nothing on your own initiative
 
 Single file: `<style>` and `<script>` inlined, zero network requests, zero localStorage. Start from `assets/deck-shell.html` — it holds two shell placeholders (SHELL_CSS / SHELL_JS, wrapped in comment delimiters) — and inline them with the bundled assembler, which replaces globally, verifies no token survives, and fails with a one-line message:
 
+Create `tmp/` in the delivery directory for the HTML template, working styles, scripts, assets and previews. Resolve local links in the finished deck from its output location and keep required media and linked files beside it.
+
 ```bash
-node <skill dir>/assets/assemble.cjs deck.src.html <topic>.html     # --css <f> / --js <f> override the defaults
+node <skill dir>/assets/assemble.cjs tmp/deck.src.html <topic>.html     # --css <f> / --js <f> override the defaults
 
 # with the step-7 / step-8 layers (fixed order: ink first, presenter last)
-node <skill dir>/assets/assemble.cjs deck.src.html <topic>.html \
+node <skill dir>/assets/assemble.cjs tmp/deck.src.html <topic>.html \
   --ink <skill dir>/assets/ink-overlay.html \
   --presenter <skill dir>/assets/presenter-overlay.html
 
 # both layer flags may be written bare — they then default to the file of that name
 # sitting next to the assembler, i.e. exactly the two paths above
-node <skill dir>/assets/assemble.cjs deck.src.html <topic>.html --ink --presenter
+node <skill dir>/assets/assemble.cjs tmp/deck.src.html <topic>.html --ink --presenter
 ```
 
-Typical flow: copy `deck-shell.html` to `deck.src.html`, replace the three sample slides with the skeleton's pages, add your theme CSS, then run the assembler to produce `<topic>.html`. Keep the editable copy — a file with the shell inlined is much harder to hand-edit. Never hand-copy the CSS/JS: a single missed or partially replaced token yields a deck that silently loses its navigation. Editing the shell itself is rare; if you do, `node --check assets/deck-shell.js` catches syntax errors before assembly.
+Typical flow: copy `deck-shell.html` to `tmp/deck.src.html`, replace the three sample slides with the skeleton's pages, add your theme CSS, then run the assembler to produce `<topic>.html`. Keep the editable copy — a file with the shell inlined is much harder to hand-edit. Never hand-copy the CSS/JS: a single missed or partially replaced token yields a deck that silently loses its navigation. Editing the shell itself is rare; if you do, `node --check assets/deck-shell.js` catches syntax errors before assembly.
 
 Never hand-write the optional layers into `<body>` either: both are appended before `</body>` by the assembler (slice/join, not replace, because they contain `$` sequences). If presenter mode is enabled, read step 8 first — it requires re-authoring two config blocks, and its prompts may come from skeleton §7 only.
 
@@ -232,7 +234,7 @@ Use a scene only on a key slide whose skeleton approves `scene`. It is still one
 - Wheel input scrubs within the scene and never pages. On touch, drag the slider; while focused, arrow keys operate it without paging. Stage keys, clicks and horizontal swipes step through stops before paging. Paging backwards enters a previous scene at its last stop; direct jumps enter at the first. Exclude nested scroll areas with `data-scene-no-scrub`. The presenter’s Next card shows the next stop or slide.
 - Reduced motion uses discrete still states. Print shows the final visual and every stop's caption, with no controls; set a print layout to avoid overlaps or clipping. Use a still visual and text on the corresponding PPTX slide rather than simulating scroll.
 
-Copy a scene from `assets/story-scenes.html`, or run `node assets/assemble.cjs assets/story-scenes.html story-scenes.html --presenter` to build the offline example.
+Copy a scene from `assets/story-scenes.html`, or run `node assets/assemble.cjs assets/story-scenes.html tmp/story-scenes.html --presenter` to build the offline example.
 
 References: [OPPO Find X9](https://design.oppo.com/cn/product/detail/Find-X9-Pro) for expansion and path tracing, [ColorOS 17](https://www.coloros.com/version/coloros17/) for orientation, [Pear](https://pear.no/) for masked transitions, and [Atlas Motion](https://atlasmotion.com/) for fixed-frame teardown. Interaction checks draw on [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md) for keyboard, touch and reduced motion.
 

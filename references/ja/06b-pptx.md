@@ -15,8 +15,8 @@
 ## 1. 仕様の検査（成果物に依存しない）
 
 ```bash
-node <skill dir>/assets/pptx/lint.cjs <トピック>-PPTX-src.json <トピック>.pptx --spec-only \
-  --skeleton <トピック>-PPTX骨子.md --sources <トピック>-資料まとめ.md --report <トピック>-PPTX-qa.md
+node <skill dir>/assets/pptx/lint.cjs tmp/<トピック>-PPTX-src.json <トピック>.pptx --spec-only \
+  --skeleton <トピック>-PPTX骨子.md --sources <トピック>-資料まとめ.md --report tmp/<トピック>-PPTX-qa.md
 ```
 
 検査項目：
@@ -35,8 +35,8 @@ node <skill dir>/assets/pptx/lint.cjs <トピック>-PPTX-src.json <トピック
 ## 2. 成果物の読み戻し
 
 ```bash
-node <skill dir>/assets/pptx/lint.cjs <トピック>-PPTX-src.json <トピック>.pptx \
-  --skeleton <トピック>-PPTX骨子.md --sources <トピック>-資料まとめ.md --report <トピック>-PPTX-qa.md
+node <skill dir>/assets/pptx/lint.cjs tmp/<トピック>-PPTX-src.json <トピック>.pptx \
+  --skeleton <トピック>-PPTX骨子.md --sources <トピック>-資料まとめ.md --report tmp/<トピック>-PPTX-qa.md
 ```
 
 `lint.cjs` は自動で次を走らせる：
@@ -61,11 +61,13 @@ officecli view <トピック>.pptx outline                    # ページ数と�
 
 ## 3. レンダリングの再確認
 
+スクリーンショットを出力する前に `tmp/<トピック>-shots/` を作る。
+
 ```bash
-officecli view <トピック>.pptx screenshot --page 1 --out <トピック>-shots/s1.png
-officecli view <トピック>.pptx screenshot --page 2 --out <トピック>-shots/s2.png
+officecli view <トピック>.pptx screenshot --page 1 --out tmp/<トピック>-shots/s1.png
+officecli view <トピック>.pptx screenshot --page 2 --out tmp/<トピック>-shots/s2.png
 # または一度に縦長 1 枚で出す
-officecli view <トピック>.pptx screenshot --page 1-N --out <トピック>-shots/all.png
+officecli view <トピック>.pptx screenshot --page 1-N --out tmp/<トピック>-shots/all.png
 ```
 
 - **`--grid` は使わない**：ヘッドレスブラウザが必要で、手元に無い。
@@ -86,7 +88,7 @@ officecli view <トピック>.pptx screenshot --page 1-N --out <トピック>-sh
 
 ```text
 エンジン：officecli <バージョン>
-成果物：<トピック>.pptx（N ページ、M バイト）；構築仕様 <トピック>-PPTX-src.json；QA <トピック>-PPTX-qa.md
+成果物：<トピック>.pptx（N ページ、M バイト）；構築仕様 tmp/<トピック>-PPTX-src.json；QA tmp/<トピック>-PPTX-qa.md
 実測済み：仕様検査 / validate / issues / ページ数とページ型の突き合わせ / 数字監査 / ページごとのスクリーンショット
 未検証：PowerPoint での最終的な見栄え（手元に PowerPoint が無く、スクリーンショットは officecli の HTML レンダリング経路）；
         一度 PowerPoint / WPS で開いて、書体とページ送りを確認してください。
@@ -156,7 +158,7 @@ officecli view <トピック>.pptx screenshot --page 1-N --out <トピック>-sh
 
 ## 9. レビューで「不可」が出た後
 
-ステップ 0 で誰が検査するかを尋ねた；誰が見つけた問題でも、回修は `05b-pptx.md` §12 のあの 1 本道を通る：**`<トピック>-PPTX-src.json` を直す → 再コンパイル → §1–§4 をもう一度走らせる**——成品ファイルは直さない。
+ステップ 0 で誰が検査するかを尋ねた；誰が見つけた問題でも、回修は `05b-pptx.md` §12 のあの 1 本道を通る：**`tmp/<トピック>-PPTX-src.json` を直す → 再コンパイル → §1–§4 をもう一度走らせる**——成品ファイルは直さない。
 
 - 1 回の回修はユーザーが名指しした箇所だけ；直し終わったら新旧の QA レポートを並べて報告する——ついでに全稿を組み直さない。
 - ユーザーがすでに PowerPoint / WPS でこのファイルをいじっていたら、**先に問う**：「spec に書き戻して再構築」か「成品の部分修正」か——再構築は旧ファイルを消して新たに作るため、ユーザーが手で付けたアニメーションまで一緒に失われる（詳細は §12）。

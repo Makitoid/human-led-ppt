@@ -15,8 +15,8 @@
 ## 1. 规格检查（不依赖成品）
 
 ```bash
-node <skill目录>/assets/pptx/lint.cjs <主题>-PPTX-src.json <主题>.pptx --spec-only \
-  --skeleton <主题>-PPTX骨架.md --sources <主题>-资料总结.md --report <主题>-PPTX-qa.md
+node <skill目录>/assets/pptx/lint.cjs tmp/<主题>-PPTX-src.json <主题>.pptx --spec-only \
+  --skeleton <主题>-PPTX骨架.md --sources <主题>-资料总结.md --report tmp/<主题>-PPTX-qa.md
 ```
 
 检查项：
@@ -35,8 +35,8 @@ node <skill目录>/assets/pptx/lint.cjs <主题>-PPTX-src.json <主题>.pptx --s
 ## 2. 成品回读
 
 ```bash
-node <skill目录>/assets/pptx/lint.cjs <主题>-PPTX-src.json <主题>.pptx \
-  --skeleton <主题>-PPTX骨架.md --sources <主题>-资料总结.md --report <主题>-PPTX-qa.md
+node <skill目录>/assets/pptx/lint.cjs tmp/<主题>-PPTX-src.json <主题>.pptx \
+  --skeleton <主题>-PPTX骨架.md --sources <主题>-资料总结.md --report tmp/<主题>-PPTX-qa.md
 ```
 
 `lint.cjs` 会自动跑：
@@ -61,11 +61,13 @@ officecli view <主题>.pptx outline                    # 页数与标题
 
 ## 3. 渲染复核
 
+先创建 `tmp/<主题>-shots/`，把渲染截图写入该目录。
+
 ```bash
-officecli view <主题>.pptx screenshot --page 1 --out <主题>-shots/s1.png
-officecli view <主题>.pptx screenshot --page 2 --out <主题>-shots/s2.png
+officecli view <主题>.pptx screenshot --page 1 --out tmp/<主题>-shots/s1.png
+officecli view <主题>.pptx screenshot --page 2 --out tmp/<主题>-shots/s2.png
 # 或一次出纵向长图
-officecli view <主题>.pptx screenshot --page 1-N --out <主题>-shots/all.png
+officecli view <主题>.pptx screenshot --page 1-N --out tmp/<主题>-shots/all.png
 ```
 
 - **不要用 `--grid`**：它需要无头浏览器，本机没有。
@@ -86,7 +88,7 @@ officecli view <主题>.pptx screenshot --page 1-N --out <主题>-shots/all.png
 
 ```text
 引擎：officecli <版本>
-产物：<主题>.pptx（N 页，M 字节目录）；构建规格 <主题>-PPTX-src.json；QA <主题>-PPTX-qa.md
+产物：<主题>.pptx（N 页，M 字节目录）；构建规格 tmp/<主题>-PPTX-src.json；QA tmp/<主题>-PPTX-qa.md
 已实测：规格检查 / validate / issues / 页数与页型对账 / 数字审计 / 逐页截图
 未验证：PowerPoint 里的最终观感（本机没有 PowerPoint，截图走 officecli 的 HTML 渲染路径）；
         请你在 PowerPoint / WPS 里打开一次，确认字体与切页。
@@ -156,7 +158,7 @@ officecli view <主题>.pptx screenshot --page 1-N --out <主题>-shots/all.png
 
 ## 9. 复审判「不通过」之后
 
-第 0 步问过由谁检查；不管是谁查出的问题，回修都走 `05b-pptx.md` §12 那一条路：**改 `<主题>-PPTX-src.json` → 重编译 → 重新跑 §1–§4**，不改成品文件。
+第 0 步问过由谁检查；不管是谁查出的问题，回修都走 `05b-pptx.md` §12 那一条路：**改 `tmp/<主题>-PPTX-src.json` → 重编译 → 重新跑 §1–§4**，不改成品文件。
 
 - 一轮只回修用户点名的那几处；改完把新旧 QA 报告对照着报，不要顺手重排全稿。
 - 用户已经在 PowerPoint / WPS 里动过这份文件时，**先问**要「回写 spec 重编」还是「在成品上点改」——重编译是删旧建新，会连用户手工加的动画一起没（详见 §12）。

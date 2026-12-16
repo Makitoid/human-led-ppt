@@ -4,6 +4,8 @@
 
 Order: **ask first** → static checks → live browser test → number audit → delivery. If anything fails, go back and fix it; never present unverified work as done.
 
+Keep verification scripts, screenshots and previews in the delivery directory’s `tmp/`. For user annotations in Everywhere, open the assembled HTML using the review handoff in `SKILL.md`.
+
 ## 0. Ask the user who runs the check (do not skip this)
 
 Confirm who owns final checks; reuse an existing choice.

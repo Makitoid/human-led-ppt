@@ -2,6 +2,12 @@
 
 **English** · [中文](CHANGELOG_zh-cn.md) · [日本語](CHANGELOG_ja.md)
 
+## v2.2.0 (2026-12-16)
+
+- Documented the dedicated Slide Review for Everywhere mod, including slide-by-slide review, element annotations and chat handoff.
+- Everywhere builds directly with bundled officecli. The compiler still checks standalone binary versions.
+- Store intermediate files for both formats in the delivery directory’s `tmp/`. Keep the skeleton and source notes beside the finished deck.
+
 ## v2.1.0 (2026-11-25)
 
 - Added opt-in HTML story scenes: image expansion, path tracing, fixed-frame teardown and mask reveals. Scrub in either direction with the wheel or slider, step through stops by keyboard, and mirror the current and next views in presenter mode. Reduced motion and print have still fallbacks. Ordinary slides and PPTX are unchanged.

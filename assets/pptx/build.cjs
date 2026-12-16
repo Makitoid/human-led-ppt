@@ -328,23 +328,31 @@ function motionGateError(version, spec) {
 function main() {
   const args = process.argv.slice(2);
   if (args.includes('-h') || args.includes('--help') || args.length < 2) {
-    process.stdout.write('usage: node build.cjs <spec.json> <out.pptx> [--emit-only] [--batch <file>]\n');
+    process.stdout.write('usage: node build.cjs <spec.json> <out.pptx> [--bundled-officecli] [--emit-only] [--batch <file>]\n');
     process.exit(args.length < 2 ? 1 : 0);
   }
   const [specPath, out] = args.filter(a => !a.startsWith('--'));
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   const specDir = path.dirname(path.resolve(specPath));
-  const vr = officecli(['--version']);
-  if (vr.status !== 0) fail('officecli not available. ' + INSTALL_HINT);
-  const version = (vr.stdout || '').trim();
-  if (!L.versionAtLeast(version, '1.0.159')) fail(`officecli ${version} is older than 1.0.159; upgrade before building.`);
-  const gate = motionGateError(version, spec);
-  if (gate) fail(gate);
+  const emitOnly = args.includes('--emit-only');
+  if (!emitOnly && !args.includes('--bundled-officecli')) {
+    const vr = officecli(['--version']);
+    if (vr.status !== 0) fail('officecli not available. ' + INSTALL_HINT);
+    const version = (vr.stdout || vr.stderr || '').trim();
+    if (!L.versionAtLeast(version, '1.0.159')) fail(`officecli ${version} is older than 1.0.159; upgrade before building.`);
+    const gate = motionGateError(version, spec);
+    if (gate) fail(gate);
+  }
   const result = compile(spec, specDir);
   if (result.errors) fail('\n  - ' + result.errors.join('\n  - '));
-  const batchPath = args.includes('--batch') ? args[args.indexOf('--batch') + 1] : out + '.batch.json';
+  const batchIndex = args.indexOf('--batch');
+  const batchPath = batchIndex === -1
+    ? path.join(path.dirname(out), 'tmp', path.basename(out) + '.batch.json')
+    : args[batchIndex + 1];
+  if (!batchPath || batchPath.startsWith('--')) fail('--batch requires a file path');
+  if (batchIndex === -1) fs.mkdirSync(path.dirname(batchPath), { recursive: true });
   fs.writeFileSync(batchPath, JSON.stringify(result.batch, null, 2));
-  if (args.includes('--emit-only')) {
+  if (emitOnly) {
     process.stdout.write(`pptx-build: OK — emitted ${result.batch.length} commands to ${batchPath}\n`);
     return;
   }

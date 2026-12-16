@@ -9,33 +9,25 @@
 1. 骨架已获用户确认（第 4 步卡点），§1 写明 `target` 含 `native-pptx`。
 2. 已读 `04-skeleton.md` §1/§4/§7，以及本文件。
 3. 资料总结在手边；`PPTX-src.json` 里每个数字都要能回指它。
-4. 运行 officecli 可用性检查（见 §2）；缺失时直接引导用户安装。
 
-## 2. officecli 可用性检查（先做，不要跳）
+## 2. 使用 officecli
 
-```bash
-node <skill目录>/assets/pptx/detect-engine.cjs --json
-```
+Everywhere 已内置 officecli，构建时加 `--bundled-officecli`，直接生成，无需先检查或安装。独立环境运行普通构建命令；构建器在执行时检查版本，二进制缺失时会提示安装。仅导出 batch 时无需 officecli。
 
-所有环境统一使用 **officecli**。脚本只检查二进制是否可用，不识别 harness，不扫描宿主插件。缺失时立即向用户提供下面的安装指引，由用户安装二进制后再继续构建：
-
-- Windows：`irm https://d.ai.officecli.ai/install.ps1 | iex`
-- macOS / Linux：`curl -fsSL https://d.ai.officecli.ai/install.sh | bash`
-- 或 `npm i -g @officecli/officecli` / `scoop install officecli` / `brew install officecli`
-- **不要执行 `officecli install`**：它会顺带把 officecli 自己的 skills/MCP 装进所有检测到的 agent。只装二进制。
-- 要求 `officecli --version >= 1.0.159`；装完重开 shell 或用完整路径验证。仍失败就停，不手写 OOXML。
-- **动效要 1.0.160 起**：非 fade 的切页与所有页内动画只在 1.0.160 上实测过，`build.cjs` 在更低的版本上遇到它们会直接拒绝构建（升级二进制，或退回 `motion: "fade-400"` 并删掉每页 `animation`）。
+- 非 fade 切页与所有页内动画要求 officecli 1.0.160。独立环境下，构建器会拒绝较低版本。
 
 ## 3. 产物
 
+在交付目录创建 `tmp/`，把所有构建中间文件放在其中，包括临时图片和 QA 输出。成品 .pptx、骨架和资料总结留在交付目录。规格里的图片、媒体及海报路径相对于规格文件本身。
+
 | 文件 | 谁写 | 说明 |
 |---|---|---|
-| `<主题>-PPTX-src.json` | agent | 依骨架 §4 写的构建规格；可审、可 diff |
+| `tmp/<主题>-PPTX-src.json` | agent | 依骨架 §4 写的构建规格；可审、可 diff |
 | `<主题>.pptx` | `build.cjs` | 成品；原生对象 |
-| `<主题>.pptx.batch.json` | `build.cjs` | 实际执行的 officecli 命令，出问题时先看它 |
-| `<主题>-PPTX-qa.md` | `lint.cjs --report` | 验收报告（第 6 步） |
+| `tmp/<主题>.pptx.batch.json` | `build.cjs` | 实际执行的 officecli 命令，出问题时先看它 |
+| `tmp/<主题>-PPTX-qa.md` | `lint.cjs --report` | 验收报告（第 6 步） |
 
-`<主题>-PPTX-src.json` 是**构建工作文件**，不是第二真相；页数、页型、数字以骨架与资料总结为准。
+`tmp/<主题>-PPTX-src.json` 是**构建工作文件**，不是第二真相；页数、页型、数字以骨架与资料总结为准。
 
 ## 4. `PPTX-src.json` 结构
 
@@ -197,10 +189,13 @@ fade-400 · push-right-600 · split-vertical-in · wipe-slow · morph · none
 
 ```bash
 # 只生成 batch，先人工审一遍（推荐第一次这么做）
-node <skill目录>/assets/pptx/build.cjs <主题>-PPTX-src.json <主题>.pptx --emit-only
+node <skill目录>/assets/pptx/build.cjs tmp/<主题>-PPTX-src.json <主题>.pptx --emit-only
 
 # 真正构建：close → 删旧文件 → create → batch(stdin) → close → 校验切页
-node <skill目录>/assets/pptx/build.cjs <主题>-PPTX-src.json <主题>.pptx
+node <skill目录>/assets/pptx/build.cjs tmp/<主题>-PPTX-src.json <主题>.pptx
+
+# Everywhere 使用内置 officecli
+node <skill目录>/assets/pptx/build.cjs tmp/<主题>-PPTX-src.json <主题>.pptx --bundled-officecli
 ```
 
 构建成功后先别交付，直接进第 6 步（`06b-pptx.md`）。构建器会自动：
@@ -260,7 +255,7 @@ officecli get <主题>.pptx "/slide[3]/notes" --json
 
 ## 12. 审查通过后的再次编辑
 
-`.pptx` 是编译产物，**唯一真相是 `<主题>-PPTX-src.json`**（页数、页型、文字、数字仍以骨架与资料总结为准）。第 6 步复审后用户要改任何东西——换措辞、调版式、加一句、改切页或动画——都走同一条路：
+`.pptx` 是编译产物，**唯一真相是 `tmp/<主题>-PPTX-src.json`**（页数、页型、文字、数字仍以骨架与资料总结为准）。第 6 步复审后用户要改任何东西——换措辞、调版式、加一句、改切页或动画——都走同一条路：
 
 1. 把改动落回 `PPTX-src.json`（需要动结构时先改骨架，并在骨架 §6 记一行）；
 2. `build.cjs` 重编译；

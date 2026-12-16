@@ -9,33 +9,25 @@ Goal: compile the approved skeleton into a `.pptx` that **stays editable in Powe
 1. The skeleton was approved by the user (Step 4's gate), and §1 states that `target` includes `native-pptx`.
 2. You have read `04-skeleton.md` §1/§4/§7, and this file.
 3. The source notes are open beside you; every number in `PPTX-src.json` has to trace back to them.
-4. Check officecli availability (see §2); if missing, immediately guide the user to install it.
 
-## 2. Check officecli availability (do this first)
+## 2. Use officecli
 
-```bash
-node <skill dir>/assets/pptx/detect-engine.cjs --json
-```
+Everywhere bundles officecli. Use `--bundled-officecli` to build directly without an availability check or installation. For standalone builds, use the normal build command. The compiler checks the version and provides installation guidance if the binary is missing. Batch-only export needs no officecli.
 
-Every environment uses **officecli**. This script only checks binary availability; it does not identify the harness or scan host plugins. If missing, immediately give the user these installation instructions and resume building after the user installs the binary:
-
-- Windows: `irm https://d.ai.officecli.ai/install.ps1 | iex`
-- macOS / Linux: `curl -fsSL https://d.ai.officecli.ai/install.sh | bash`
-- or `npm i -g @officecli/officecli` / `scoop install officecli` / `brew install officecli`
-- **Never run `officecli install`**: it also drops officecli's own skills/MCP into every agent it detects. Install the binary only.
-- Require `officecli --version >= 1.0.159`; reopen the shell after installing or verify with the full path. If it still fails, stop — do not hand-write OOXML.
-- **Motion needs 1.0.160 or newer**: transitions other than fade and every in-page animation are verified only on 1.0.160, so `build.cjs` refuses to build them on anything lower — upgrade the binary, or fall back to `motion: "fade-400"` and drop every slide `animation`.
+- Non-fade transitions and in-slide animation require officecli 1.0.160. The compiler rejects older standalone versions.
 
 ## 3. Artifacts
 
+Create `tmp/` in the delivery directory for all working files, including temporary assets and QA output. Keep the finished PPTX, skeleton and source notes in the delivery directory. Image, media and poster paths in the spec are relative to the spec file itself.
+
 | File | Written by | What it is |
 |---|---|---|
-| `<topic>-PPTX-src.json` | the agent | the build spec written per skeleton §4; reviewable, diffable |
+| `tmp/<topic>-PPTX-src.json` | the agent | the build spec written per skeleton §4; reviewable, diffable |
 | `<topic>.pptx` | `build.cjs` | the deliverable; native objects |
-| `<topic>.pptx.batch.json` | `build.cjs` | the officecli commands actually executed; look here first when something breaks |
-| `<topic>-PPTX-qa.md` | `lint.cjs --report` | the verification report (step 6) |
+| `tmp/<topic>.pptx.batch.json` | `build.cjs` | the officecli commands actually executed; look here first when something breaks |
+| `tmp/<topic>-PPTX-qa.md` | `lint.cjs --report` | the verification report (step 6) |
 
-`<topic>-PPTX-src.json` is a **build working file**, not a second truth; slide count, page types and numbers follow the skeleton and the source notes.
+`tmp/<topic>-PPTX-src.json` is a **build working file**, not a second truth; slide count, page types and numbers follow the skeleton and the source notes.
 
 ## 4. `PPTX-src.json` structure
 
@@ -197,10 +189,13 @@ The skeleton's 58-word library maps to blocks in this one place only (do not cop
 
 ```bash
 # emit the batch only and review it by hand first (recommended for the first run)
-node <skill dir>/assets/pptx/build.cjs <topic>-PPTX-src.json <topic>.pptx --emit-only
+node <skill dir>/assets/pptx/build.cjs tmp/<topic>-PPTX-src.json <topic>.pptx --emit-only
 
 # actually build: close → delete the old file → create → batch(stdin) → close → verify transitions
-node <skill dir>/assets/pptx/build.cjs <topic>-PPTX-src.json <topic>.pptx
+node <skill dir>/assets/pptx/build.cjs tmp/<topic>-PPTX-src.json <topic>.pptx
+
+# Everywhere with bundled officecli
+node <skill dir>/assets/pptx/build.cjs tmp/<topic>-PPTX-src.json <topic>.pptx --bundled-officecli
 ```
 
 Do not deliver after a successful build — go straight to step 6 (`06b-pptx.md`). The builder automatically:
@@ -260,7 +255,7 @@ Write the `.pptx` to the path named by `filename` in skeleton §1 (same director
 
 ## 12. Re-editing after review
 
-The `.pptx` is a compiled artifact and **the only truth is `<topic>-PPTX-src.json`** (slide count, page types, wording and numbers still follow the skeleton and the source notes). Anything the user wants changed after step 6's review — new wording, a layout tweak, one more line, a different page turn or animation — goes down the same one road:
+The `.pptx` is a compiled artifact and **the only truth is `tmp/<topic>-PPTX-src.json`** (slide count, page types, wording and numbers still follow the skeleton and the source notes). Anything the user wants changed after step 6's review — new wording, a layout tweak, one more line, a different page turn or animation — goes down the same one road:
 
 1. land the change back in `PPTX-src.json` (when structure has to move, fix the skeleton first and log one row in skeleton §6);
 2. recompile with `build.cjs`;

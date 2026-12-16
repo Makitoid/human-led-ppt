@@ -4,7 +4,7 @@
 
 **人主导、Agent 辅助的演示设计 skill。** 你决定主题、风格与措辞，Agent 负责证据、结构与构建。HTML 为主轨，支持原生 PPTX；骨架经你审核后才开始构建。
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.1.0](https://img.shields.io/badge/version-2.1.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.2.0](https://img.shields.io/badge/version-2.2.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
 
 > [!note]
 > 本项目已经迁移到 Codeberg 开发。GitHub 只作为副本同步。
@@ -22,7 +22,7 @@
 | 形态         | 适合                               | 交付                                     |
 | ------------ | ---------------------------------- | ---------------------------------------- |
 | HTML（主轨） | 离线演示、交互、批注与双窗         | `.html`；音视频及本地链接文件需一同交付  |
-| PPTX（兼容） | 提交文件、在 PowerPoint 中继续编辑 | `.pptx`、`-PPTX-src.json`、`-PPTX-qa.md` |
+| PPTX（兼容） | 提交文件、在 PowerPoint 中继续编辑 | `.pptx` |
 | 两份         | 同时需要演示与可编辑文件           | 共用资料，分别维护骨架、构建与验收       |
 
 第 1 步由你选择，Agent 不代选。HTML 图片内联、无需外部库；PPTX 使用本机字体，效果受 PowerPoint 环境影响。
@@ -47,9 +47,13 @@
 - **HTML 叙事场景（2.1.0）**：关键页可选扩幕、描线和定镜拆解。滚轮连续推进，方向键走停点，演讲者预览同步。[构建与试玩](references/zh/05-build.md#叙事场景html-210可选)。
 - **可选能力**：媒体播放、按稿开启的证据链、批注与演讲者模式。
 
+成品、骨架和资料总结放在交付目录，HTML 与 PPTX 的构建中间文件统一存进同级子目录 `tmp/`。
+
+在 Everywhere 中，用专用模组逐页预览 HTML、点选元素批注，并把意见交回对话。 [Slide Review for Everywhere](https://github.com/Makitoid/slide-review-for-everywhere).
+
 ## PPTX 使用边界
 
-- 所有环境统一使用 **officecli**。`assets/pptx/detect-engine.cjs` 只检查可用性；缺失时立即引导用户安装二进制。证据链与来源页脚默认隐藏，须先询问作者并获得明确同意。
+- 在 Everywhere 中直接使用内置 **officecli**，跳过安装与可用性检查。独立环境由构建器处理版本检查与安装指引。证据链与来源页脚须经作者明确同意才显示。
 - officecli 最低 `1.0.159`；非 fade 切页和页内动画需 `1.0.160`。只安装二进制，不运行 `officecli install`。
 - 由 `PPTX-src.json` 编译原生对象；重编译会覆盖 PowerPoint 手工修改，交付后的改稿先确认处理方式。
 - 不支持任意旧 PPTX 的美化或企业母版套用；复杂图表可能降级。没有 PowerPoint 时，截图不代表像素或播放效果一致。

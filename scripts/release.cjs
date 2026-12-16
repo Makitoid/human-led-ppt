@@ -6,9 +6,9 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 
 const ROOT = path.resolve(__dirname, '..');
-const OUT_DIR = path.resolve(ROOT, '..');
+const OUT_DIR = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(ROOT, '..');
 const PACKAGE_DIR = 'human-led-ppt';
-const SKIP_AT_ROOT = new Set(['.git', '.gitignore', '.probe', 'pic', 'promo', 'scripts']);
+const SKIP_AT_ROOT = new Set(['.git', '.gitignore', '.probe', 'pic', 'promo', 'scripts', 'tmp']);
 
 const SKILL_LANGUAGE_LINE =
   'Language: `references/zh/` is the Chinese original (中文母本), `references/en/` and `references/ja/` are its English and Japanese mirrors — same content, so a revision touches all three. Work entirely inside the folder matching the user\'s language.';
@@ -239,6 +239,7 @@ function main() {
 
   const variants = [{ id: 'full', lang: null }, ...LANGS.map((lang) => ({ id: lang.id, lang }))];
   const written = [];
+  fs.mkdirSync(OUT_DIR, { recursive: true });
 
   for (const variant of variants) {
     const entries = files

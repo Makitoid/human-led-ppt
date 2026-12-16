@@ -9,33 +9,25 @@
 1. 骨子がユーザーの承認を得ている（ステップ 4 のレビューゲート）。§1 に `target` が `native-pptx` を含むと書かれている。
 2. `04-skeleton.md` の §1 / §4 / §7 と、本ファイルを読了している。
 3. 資料まとめを手元に開いている；`PPTX-src.json` のすべての数字がそこへ遡れなければならない。
-4. officecli の有無を確認する（§2）。無ければ直ちにユーザーへ導入を案内する。
 
-## 2. officecli の有無を確認する（先に実施）
+## 2. officecli を使う
 
-```bash
-node <skill dir>/assets/pptx/detect-engine.cjs --json
-```
+Everywhere には officecli が同梱されている。`--bundled-officecli` を付けると、確認やインストールの手順を省いて直接構築できる。単体環境では通常の構築コマンドを使う。ビルダーが実行時にバージョンを確認し、バイナリが無ければ導入方法を案内する。batch の書き出しだけなら officecli は不要。
 
-すべての環境で **officecli** を使用する。スクリプトはバイナリの有無だけを確認し、harness の識別やホストプラグインの走査はしない。無い場合は直ちに以下の導入方法を案内し、ユーザーがバイナリを導入してから構築を続ける：
-
-- Windows：`irm https://d.ai.officecli.ai/install.ps1 | iex`
-- macOS / Linux：`curl -fsSL https://d.ai.officecli.ai/install.sh | bash`
-- または `npm i -g @officecli/officecli` / `scoop install officecli` / `brew install officecli`
-- **`officecli install` を実行するな**：officecli 自身の skills / MCP を、検出されたすべての agent に一緒に入れてしまう。バイナリだけを入れる。
-- `officecli --version >= 1.0.159` を要求する；インストール後にシェルを開き直すか、フルパスで検証する。それでも失敗するなら止まる——OOXML を手書きしない。
-- **動効は 1.0.160 以降**：fade 以外の切り替えとページ内アニメーションは 1.0.160 でのみ実測済み。それより低いバージョンでは `build.cjs` が構築を拒否する（バイナリを更新するか、`motion: "fade-400"` に戻して各ページの `animation` を外す）。
+- fade 以外の切替とページ内アニメーションには officecli 1.0.160 が必要。単体環境ではビルダーが古いバージョンを拒否する。
 
 ## 3. 成果物
 
+納品先に `tmp/` を作り、一時素材や QA 出力を含むすべての中間ファイルを置く。完成版 PPTX、骨子、資料まとめは納品先に置く。仕様内の画像、メディア、ポスターのパスは仕様ファイルからの相対パスで指定する。
+
 | ファイル | 誰が書くか | 説明 |
 |---|---|---|
-| `<トピック>-PPTX-src.json` | agent | 骨子 §4 に沿って書く構築仕様；審査でき、diff も取れる |
+| `tmp/<トピック>-PPTX-src.json` | agent | 骨子 §4 に沿って書く構築仕様；審査でき、diff も取れる |
 | `<トピック>.pptx` | `build.cjs` | 完成品；ネイティブオブジェクト |
-| `<トピック>.pptx.batch.json` | `build.cjs` | 実際に実行された officecli コマンド。問題が起きたらまずこれを見る |
-| `<トピック>-PPTX-qa.md` | `lint.cjs --report` | 検収レポート（ステップ 6） |
+| `tmp/<トピック>.pptx.batch.json` | `build.cjs` | 実際に実行された officecli コマンド。問題が起きたらまずこれを見る |
+| `tmp/<トピック>-PPTX-qa.md` | `lint.cjs --report` | 検収レポート（ステップ 6） |
 
-`<トピック>-PPTX-src.json` は**構築の作業ファイル**であり、第二の真実ではない；ページ数、ページ型、数字は骨子と資料まとめを正とする。
+`tmp/<トピック>-PPTX-src.json` は**構築の作業ファイル**であり、第二の真実ではない；ページ数、ページ型、数字は骨子と資料まとめを正とする。
 
 ## 4. `PPTX-src.json` の構造
 
@@ -197,10 +189,13 @@ fade-400 · push-right-600 · split-vertical-in · wipe-slow · morph · none
 
 ```bash
 # batch だけを生成し、まず人が一度目を通す（初回はこれを推奨）
-node <skill dir>/assets/pptx/build.cjs <トピック>-PPTX-src.json <トピック>.pptx --emit-only
+node <skill dir>/assets/pptx/build.cjs tmp/<トピック>-PPTX-src.json <トピック>.pptx --emit-only
 
 # 実際の構築：close → 古いファイルを削除 → create → batch(stdin) → close → 切り替えを検証
-node <skill dir>/assets/pptx/build.cjs <トピック>-PPTX-src.json <トピック>.pptx
+node <skill dir>/assets/pptx/build.cjs tmp/<トピック>-PPTX-src.json <トピック>.pptx
+
+# Everywhere の同梱 officecli を使用
+node <skill dir>/assets/pptx/build.cjs tmp/<トピック>-PPTX-src.json <トピック>.pptx --bundled-officecli
 ```
 
 構築が成功してもすぐには納品せず、そのままステップ 6（`06b-pptx.md`）へ進む。ビルダーは自動で次を行う：
@@ -260,7 +255,7 @@ officecli get <トピック>.pptx "/slide[3]/notes" --json
 
 ## 12. レビュー通過後の再編集
 
-`.pptx` はコンパイルの成果物で、**唯一の真実は `<トピック>-PPTX-src.json`**（ページ数、ページ型、文字、数字はなお骨子と資料まとめを正とする）。ステップ 6 の再審査後にユーザーが何でも直したいなら——言葉を換える、版面を調整する、1 行足す、ページ切り替えやアニメーションを変える——すべて同じ 1 本道を通る：
+`.pptx` はコンパイルの成果物で、**唯一の真実は `tmp/<トピック>-PPTX-src.json`**（ページ数、ページ型、文字、数字はなお骨子と資料まとめを正とする）。ステップ 6 の再審査後にユーザーが何でも直したいなら——言葉を換える、版面を調整する、1 行足す、ページ切り替えやアニメーションを変える——すべて同じ 1 本道を通る：
 
 1. 変更を `PPTX-src.json` へ書き戻す（構造を動かすなら先に骨子を直し、骨子 §6 に 1 行記録する）；
 2. `build.cjs` で再コンパイルする；

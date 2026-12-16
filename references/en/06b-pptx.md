@@ -15,8 +15,8 @@ Confirm who owns final checks; reuse an existing choice.
 ## 1. Spec check (independent of the artifact)
 
 ```bash
-node <skill dir>/assets/pptx/lint.cjs <topic>-PPTX-src.json <topic>.pptx --spec-only \
-  --skeleton <topic>-PPTX-skeleton.md --sources <topic>-sources.md --report <topic>-PPTX-qa.md
+node <skill dir>/assets/pptx/lint.cjs tmp/<topic>-PPTX-src.json <topic>.pptx --spec-only \
+  --skeleton <topic>-PPTX-skeleton.md --sources <topic>-sources.md --report tmp/<topic>-PPTX-qa.md
 ```
 
 What it checks:
@@ -35,8 +35,8 @@ What it checks:
 ## 2. Artifact read-back
 
 ```bash
-node <skill dir>/assets/pptx/lint.cjs <topic>-PPTX-src.json <topic>.pptx \
-  --skeleton <topic>-PPTX-skeleton.md --sources <topic>-sources.md --report <topic>-PPTX-qa.md
+node <skill dir>/assets/pptx/lint.cjs tmp/<topic>-PPTX-src.json <topic>.pptx \
+  --skeleton <topic>-PPTX-skeleton.md --sources <topic>-sources.md --report tmp/<topic>-PPTX-qa.md
 ```
 
 `lint.cjs` automatically runs:
@@ -61,11 +61,13 @@ Animation itself **cannot be verified from a screenshot** (a screenshot is a sta
 
 ## 3. Rendered review
 
+Create `tmp/<topic>-shots/` before writing the screenshots.
+
 ```bash
-officecli view <topic>.pptx screenshot --page 1 --out <topic>-shots/s1.png
-officecli view <topic>.pptx screenshot --page 2 --out <topic>-shots/s2.png
+officecli view <topic>.pptx screenshot --page 1 --out tmp/<topic>-shots/s1.png
+officecli view <topic>.pptx screenshot --page 2 --out tmp/<topic>-shots/s2.png
 # or one vertical strip in one go
-officecli view <topic>.pptx screenshot --page 1-N --out <topic>-shots/all.png
+officecli view <topic>.pptx screenshot --page 1-N --out tmp/<topic>-shots/all.png
 ```
 
 - **Do not use `--grid`**: it needs a headless browser, and this machine has none.
@@ -86,7 +88,7 @@ Every number in a data block has to map to a line in the source notes; derived v
 
 ```text
 Engine: officecli <version>
-Artifacts: <topic>.pptx (N slides, M bytes); build spec <topic>-PPTX-src.json; QA <topic>-PPTX-qa.md
+Artifacts: <topic>.pptx (N slides, M bytes); build spec tmp/<topic>-PPTX-src.json; QA tmp/<topic>-PPTX-qa.md
 Tested: spec check / validate / issues / slide-count and page-type reconciliation / number audit / per-slide screenshots
 Untested: the final look in PowerPoint (no PowerPoint on this machine; screenshots use officecli's HTML rendering path);
           please open it once in PowerPoint / WPS and confirm fonts and page turns.
@@ -156,7 +158,7 @@ Only when every one of these fails as expected is the change deliverable.
 
 ## 9. When the review says "not approved"
 
-Step 0 asked who runs the check; whoever found the problem, the fix goes down the one road of `05b-pptx.md` §12: **edit `<topic>-PPTX-src.json` → recompile → rerun §1–§4** — never edit the artifact file.
+Step 0 asked who runs the check; whoever found the problem, the fix goes down the one road of `05b-pptx.md` §12: **edit `tmp/<topic>-PPTX-src.json` → recompile → rerun §1–§4** — never edit the artifact file.
 
 - One round fixes only the places the user named; afterwards report the old and new QA reports side by side, and do not reorder the whole deck on the side.
 - When the user has already touched this file in PowerPoint / WPS, **ask first** whether to "write the change back into the spec and recompile" or "spot-edit the artifact" — recompiling deletes the old and builds new, taking the user's hand-made animations with it (see §12).
