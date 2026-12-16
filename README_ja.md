@@ -22,7 +22,7 @@
 | 形式         | 用途                                     | 成果物                                      |
 | ------------ | ---------------------------------------- | ------------------------------------------- |
 | HTML（主軸） | オフライン発表、操作、注記、2 ウィンドウ | `.html`。音声・動画・ローカルリンク先は同梱 |
-| PPTX（互換） | ファイル提出、PowerPoint での継続編集    | `.pptx`    |
+| PPTX（互換） | ファイル提出、PowerPoint での継続編集    | `.pptx`                                      |
 | 両方         | 発表と編集用ファイルの引き渡し           | 資料を共有し、骨子・構築・検証は別々        |
 
 形式はステップ 1 でユーザーが選びます。HTML は画像を内蔵し外部ライブラリ不要。PPTX はインストール済み書体と PowerPoint の環境に依存します。
@@ -49,7 +49,13 @@
 
 完成版、骨子、資料まとめは納品先に置く。HTML と PPTX の中間ファイルはその中の `tmp/` に保存する。
 
-Everywhere の専用モジュールで HTML をページごとにプレビューし、選択した要素にコメントを付けてチャットに送れる。 [Slide Review for Everywhere](https://github.com/Makitoid/slide-review-for-everywhere).
+## Everywhere 向けスライドレビューモジュール（ベータ）
+
+**Slide Review for Everywhere** は、human-led-ppt で作成した HTML スライド専用のレビューモジュールです。現在ベータ段階です。対応する Everywhere のバージョンはモジュールの説明を確認してください。 [モジュールの説明](https://github.com/Makitoid/slide-review-for-everywhere)
+
+1. リリースページから ZIP をダウンロードし、Everywhere のモジュールページでインポートして有効にします。 [ダウンロード](https://github.com/Makitoid/slide-review-for-everywhere/releases)
+2. スライドレビューページで完成した HTML を開くか、アシスタントにファイルを開いてコメントを待つよう頼みます。
+3. 各ページをプレビューし、要素を選んでコメントを書き、Everywhere に送信します。アシスタントはページ番号と要素の位置を手がかりに修正できます。修正後は同じレビューウィンドウを更新して確認します。
 
 ## PPTX の範囲
 

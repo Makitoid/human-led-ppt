@@ -22,7 +22,7 @@
 | 形态         | 适合                               | 交付                                     |
 | ------------ | ---------------------------------- | ---------------------------------------- |
 | HTML（主轨） | 离线演示、交互、批注与双窗         | `.html`；音视频及本地链接文件需一同交付  |
-| PPTX（兼容） | 提交文件、在 PowerPoint 中继续编辑 | `.pptx` |
+| PPTX（兼容） | 提交文件、在 PowerPoint 中继续编辑 | `.pptx`                                  |
 | 两份         | 同时需要演示与可编辑文件           | 共用资料，分别维护骨架、构建与验收       |
 
 第 1 步由你选择，Agent 不代选。HTML 图片内联、无需外部库；PPTX 使用本机字体，效果受 PowerPoint 环境影响。
@@ -49,7 +49,13 @@
 
 成品、骨架和资料总结放在交付目录，HTML 与 PPTX 的构建中间文件统一存进同级子目录 `tmp/`。
 
-在 Everywhere 中，用专用模组逐页预览 HTML、点选元素批注，并把意见交回对话。 [Slide Review for Everywhere](https://github.com/Makitoid/slide-review-for-everywhere).
+## Everywhere 幻灯片审阅模组（Beta）
+
+**Slide Review for Everywhere** 专门适配 human-led-ppt 生成的 HTML 幻灯片，目前处于 Beta 阶段。请在模组说明中查看兼容的 Everywhere 版本。 [模组说明](https://github.com/Makitoid/slide-review-for-everywhere)
+
+1. 从模组发布页下载 ZIP，在 Everywhere 的「模组」页导入并启用。 [下载模组](https://github.com/Makitoid/slide-review-for-everywhere/releases)
+2. 在「幻灯片审阅」页打开生成的 HTML，也可以在对话里让助手打开该文件并等待批注。
+3. 逐页预览，点选具体元素写批注，再点「提交给 Everywhere」。收到批注后，助手可按页码和元素定位修改。改稿完成后，在同一个审阅窗口刷新核对。
 
 ## PPTX 使用边界
 

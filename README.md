@@ -22,7 +22,7 @@ Copy `human-led-ppt/` into your skills directory, reload the session and invoke 
 | Format               | Best for                                                    | Delivery                                              |
 | -------------------- | ----------------------------------------------------------- | ----------------------------------------------------- |
 | HTML (primary)       | Offline presenting, interaction, annotation and two windows | `.html`; include sibling media and local linked files |
-| PPTX (compatibility) | File submission and continued editing in PowerPoint         | `.pptx`              |
+| PPTX (compatibility) | File submission and continued editing in PowerPoint         | `.pptx`                                               |
 | Both                 | Presenting and editable handover                            | Shared sources; separate skeletons, builds and checks |
 
 You choose in step 1; the agent does not choose for you. HTML embeds images and needs no external libraries. PPTX relies on installed fonts and the PowerPoint environment.
@@ -49,7 +49,13 @@ You choose in step 1; the agent does not choose for you. HTML embeds images and 
 
 Keep the finished deck, skeleton and source notes in the delivery directory. Put HTML and PPTX working files in its `tmp/` subdirectory.
 
-Use the dedicated Everywhere mod to preview HTML slides, annotate selected elements and submit notes to the chat. [Slide Review for Everywhere](https://github.com/Makitoid/slide-review-for-everywhere).
+## Slide Review for Everywhere (Beta)
+
+**Slide Review for Everywhere** is a dedicated mod for reviewing HTML decks built with human-led-ppt. It is currently in beta. Check the mod documentation for supported Everywhere versions. [Mod documentation](https://github.com/Makitoid/slide-review-for-everywhere)
+
+1. Download the ZIP from the mod’s releases page, then import and enable it in Everywhere’s Mods page. [Download the mod](https://github.com/Makitoid/slide-review-for-everywhere/releases)
+2. Open the assembled HTML from the Slide Review page, or ask the assistant to open it and wait for your annotations.
+3. Preview slides, select elements to annotate, then submit your notes to Everywhere. The assistant can use the slide numbers and element locations to make revisions. Refresh the same review window to check the updated deck.
 
 ## PPTX boundaries
 
