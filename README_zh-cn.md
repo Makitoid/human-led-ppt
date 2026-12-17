@@ -7,8 +7,6 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.2.0](https://img.shields.io/badge/version-2.2.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
 
 > [!note]
-> 本项目已经迁移到 Codeberg 开发。GitHub 只作为副本同步。
-
 ## 安装与使用
 
 将 `human-led-ppt/` 放入 skill 目录，重载会话后调用 `/human-led-ppt`，或直接描述需求：

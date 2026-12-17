@@ -1,0 +1,49 @@
+name: Sync main to Codeberg
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-codeberg-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'Makitoid/human-led-ppt' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push main to Codeberg
+        shell: bash
+        env:
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+          CODEBERG_USERNAME: ${{ vars.CODEBERG_USERNAME || 'Makitoid' }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          if [[ -z "$CODEBERG_TOKEN" ]]; then
+            echo '::error::Configure the CODEBERG_TOKEN repository secret before syncing.'
+            exit 1
+          fi
+          GIT_ASKPASS=$(mktemp)
+          export GIT_ASKPASS
+          trap 'rm -f "$GIT_ASKPASS"' EXIT
+          cat > "$GIT_ASKPASS" <<'EOF'
+          #!/usr/bin/env bash
+          case "$1" in
+            Username*) printf '%s\n' "$CODEBERG_USERNAME" ;;
+            Password*) printf '%s\n' "$CODEBERG_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          EOF
+          chmod 700 "$GIT_ASKPASS"
+          LC_ALL=C git -c credential.helper= push https://codeberg.org/Makitoid/human-led-ppt.git HEAD:refs/heads/main

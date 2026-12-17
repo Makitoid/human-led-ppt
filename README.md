@@ -7,8 +7,6 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.2.0](https://img.shields.io/badge/version-2.2.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
 
 > [!note]
-> This project has moved to Codeberg for development. GitHub is kept only as a synchronized mirror.
-
 ## Install and use
 
 Copy `human-led-ppt/` into your skills directory, reload the session and invoke `/human-led-ppt`, or describe the task:

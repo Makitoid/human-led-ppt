@@ -7,8 +7,6 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![Version 2.2.0](https://img.shields.io/badge/version-2.2.0-blue.svg) ![HTML dependencies: none](https://img.shields.io/badge/HTML%20dependencies-none-brightgreen.svg) ![PPTX engine: officecli](https://img.shields.io/badge/PPTX%20engine-officecli-blue)
 
 > [!note]
-> 開発は Codeberg に移行しました。GitHub は同期用のミラーとしてのみ維持しています。
-
 ## インストールと使い方
 
 `human-led-ppt/` をスキルディレクトリへコピーし、セッションを再読み込みして `/human-led-ppt` を実行するか、依頼を入力します。
